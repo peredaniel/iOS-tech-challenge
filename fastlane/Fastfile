@@ -1,70 +1,65 @@
 default_platform(:ios)
 
-####################################################################################################
-####################################################################################################
+DEFAULT_DEVICE = "iPhone 18 Pro"
 
-##############
-# Test lanes #
-##############
-
-desc "Runs app's unit tests in the specified device."
-desc "Usage example: fastlane unit_test device:'iPhone 8' ios_version:'12.4'"
-lane :unit_test do |options| 
-	raise "Missing 'device' parameter. Usage: fastlane unit_test device:DEVICE ios_version:IOS_VERSION" unless options[:device]
-	raise "Missing 'ios_version' parameter. Usage: fastlane unit_test device:DEVICE ios_version:IOS_VERSION" unless options[:ios_version]
-	ios_version = options[:ios_version]
-	scan(
-	    scheme: "ABA MusicTests",
-	    device: options[:device],
-	    sdk: "iphonesimulator" + "#{ios_version}",
-	    clean: true,
-	    disable_concurrent_testing: true
-  	)
+# Returns the simulator for scan, such as "iPhone 18 Pro" or "iPhone 18 Pro (27.2)".
+# Without an iOS version, scan picks the newest runtime installed for that device.
+def simulator(options)
+	device = options[:device] || DEFAULT_DEVICE
+	options[:ios_version] ? "#{device} (#{options[:ios_version]})" : device
 end
 
-desc "Runs app's UI tests in the specified device."
-desc "Usage example: fastlane ui_test device:'iPhone 8' ios_version:'12.4'"
-lane :ui_test do |options| 
-	raise "Missing 'device' parameter. Usage: fastlane ui_test device:DEVICE ios_version:IOS_VERSION" unless options[:device]
-	raise "Missing 'ios_version' parameter. Usage: fastlane ui_test device:DEVICE ios_version:IOS_VERSION" unless options[:ios_version]
-	ios_version = options[:ios_version]
+def run_tests(scheme, options)
 	scan(
-	    scheme: "ABA MusicUITests",
-	    device: options[:device],
-	    sdk: "iphonesimulator" + "#{ios_version}",
-	    clean: true,
-	    disable_concurrent_testing: true
-  	)
-end
-
-desc "Runs app's full test suite in the specified device."
-desc "Usage example: fastlane full_test device:'iPhone 8' ios_version:'12.4'"
-lane :full_test do |options| 
-	raise "Missing 'device' parameter. Usage: fastlane full_test device:DEVICE ios_version:IOS_VERSION" unless options[:device]
-	raise "Missing 'ios_version' parameter. Usage: fastlane full_test device:DEVICE ios_version:IOS_VERSION" unless options[:ios_version]
-	ios_version = options[:ios_version]
-	scan(
-	    scheme: "ABA Music",
-	    device: options[:device],
-	    sdk: "iphonesimulator" + "#{ios_version}",
-	    clean: true,
-	    disable_concurrent_testing: true
-  	)
-end
-
-###############
-# Build lanes #
-###############
-
-desc "Builds the app for the specified iOS version."
-desc "This lane is to make sure that the app builds correctly before running any test, thus catching compilation errors early."
-desc "Usage example: fastlane compile_app ios_version:'12.4'"
-lane :compile_app do |options|
-	raise "Missing 'ios_version' parameter. Usage: fastlane compile_app ios_version:IOS_VERSION" unless options[:ios_version]
-	ios_version = options[:ios_version]
-	xcbuild(
-		scheme: "ABA Music",
-		sdk: "iphonesimulator" + "#{ios_version}",
-		clean: true
+		project: "ABA Music.xcodeproj",
+		scheme: scheme,
+		device: simulator(options),
+		clean: true,
+		code_coverage: true,
+		result_bundle: true,
+		output_directory: "fastlane/test_output",
+		disable_concurrent_testing: true
 	)
+end
+
+platform :ios do
+	##############
+	# Test lanes #
+	##############
+
+	desc "Runs the app's unit and snapshot tests."
+	desc "Usage example: fastlane unit_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)"
+	lane :unit_test do |options|
+		run_tests("ABA MusicTests", options)
+	end
+
+	desc "Runs the app's UI tests."
+	desc "Usage example: fastlane ui_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)"
+	lane :ui_test do |options|
+		run_tests("ABA MusicUITests", options)
+	end
+
+	desc "Runs the app's full test suite."
+	desc "Usage example: fastlane full_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)"
+	lane :full_test do |options|
+		run_tests("ABA Music", options)
+	end
+
+	###############
+	# Build lanes #
+	###############
+
+	desc "Builds the app and its test targets for the simulator."
+	desc "This lane makes sure that everything compiles before running any test, thus catching compilation errors early."
+	desc "Usage example: fastlane compile_app device:'iPhone 18 Pro' ios_version:'27.3' (both optional)"
+	lane :compile_app do |options|
+		scan(
+			project: "ABA Music.xcodeproj",
+			scheme: "ABA Music",
+			device: simulator(options),
+			clean: true,
+			build_for_testing: true,
+			output_directory: "fastlane/test_output"
+		)
+	end
 end
