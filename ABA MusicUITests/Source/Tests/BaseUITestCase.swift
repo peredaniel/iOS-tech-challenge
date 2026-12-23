@@ -16,6 +16,8 @@ class BaseUITestCase: XCTestCase {
 
     func launchApp() {
         application.launchEnvironment["RUNNING_UI_TESTS"] = "1"
+        // Pin the language and region, so texts and dates don't depend on the simulator's settings.
+        application.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         application.launch()
     }
 

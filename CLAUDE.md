@@ -12,9 +12,9 @@ The code dates from 2019 and is being modernized one branch at a time. Done so f
 1. ✅ `documentation/claude-md`: this file.
 2. ✅ `tooling/xcode-upgrade`: builds on Xcode 27.3, iOS 18 minimum, bundle ID `com.prieto-martinez.tech-challenge`, UIScene lifecycle (iOS 27 crashes without it).
 3. ✅ `refactor/swiftui-migration`: UIKit/storyboards/XIBs → SwiftUI; DataSourceController and AlamofireImage dropped (`AsyncImage`).
+4. ✅ `frameworks/spm-migration`: CocoaPods → Swift Package Manager.
 
 Still to do, in order:
-4. `frameworks/spm-migration`: CocoaPods → Swift Package Manager.
 5. `tooling/synchronized-folders`: Xcode synchronized folders.
 6. `tooling/json5-project`: `xcodebuild -convert-project "Xcode Project"` (JSON5 `project.xcproj`).
 7. `tooling/github-actions`: replace Travis CI.
@@ -30,11 +30,11 @@ Update this section as branches are merged.
 ## Stack (as of this branch)
 
 - Swift 5 language mode, SwiftUI with the `App` lifecycle, iOS 18.0 minimum. Only `LaunchScreen.storyboard` remains.
-- CocoaPods 1.8.3. `Pods/` **is checked into the repo**. `pod` is not installed locally, so do not expect `pod install` to work.
-  - The app no longer uses any pod. The Podfile and `Pods/` still list AlamofireImage and DataSourceController until the SPM migration removes CocoaPods.
-  - Unit tests: SnapshotTesting 1.6. UI tests: Swifter 1.4.7 (local HTTP mock server).
+- No third-party dependencies in the app. Test dependencies come from Swift Package Manager, pinned in `ABA Music.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`:
+  - Unit tests: SnapshotTesting 1.19 (`pointfreeco/swift-snapshot-testing`).
+  - UI tests: Swifter 1.5 (`httpswift/swifter`, local HTTP mock server).
 - Ruby tooling via Bundler 1.17: fastlane 2.133, slather 2.4. CI on Travis (`.travis.yml`) is dead; coverage went to Coveralls (`.slather.yml`).
-- Always open/build `ABA Music.xcworkspace` (until the SPM migration).
+- Open and build `ABA Music.xcodeproj` (there is no workspace any more).
 
 ## Architecture
 
@@ -51,7 +51,7 @@ MVVM with Android Clean Architecture-style service and repository layers:
 
 ```sh
 # Schemes: "ABA Music" (all tests), "ABA MusicTests" (unit + snapshot), "ABA MusicUITests"
-xcodebuild -workspace "ABA Music.xcworkspace" -scheme "ABA Music" \
+xcodebuild -project "ABA Music.xcodeproj" -scheme "ABA Music" \
   -destination "platform=iOS Simulator,name=iPhone 18 Pro" test
 ```
 The fastlane lanes (`compile_app`, `unit_test`, `ui_test`, `full_test` in `fastlane/Fastfile`) pin an SDK version and are outdated.
