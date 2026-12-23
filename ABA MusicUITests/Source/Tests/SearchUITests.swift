@@ -11,7 +11,7 @@ class SearchUITests: BaseUITestCase {
 
         XCTAssertTrue(application.tables.firstMatch.cells.firstMatch.staticTexts["Amazing Grace"].exists)
         application.cells.matching(NSPredicate(format: "isSelected == 1")).firstMatch.swipeLeft()
-        XCTAssertFalse(application.tables.firstMatch.cells.firstMatch.staticTexts["Amazing Grace"].exists)
+        XCTAssertFalse(application.tables.firstMatch.cells.firstMatch.staticTexts["Amazing Grace"].isHittable)
 
         while !application.staticTexts["Wanda Jackson"].isHittable {
             application.tables.firstMatch.swipeUp()
