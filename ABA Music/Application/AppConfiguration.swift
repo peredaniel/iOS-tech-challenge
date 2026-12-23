@@ -1,8 +1,14 @@
 import Foundation
 
-enum Environment: String {
+enum AppEnvironment: String {
     case production
     case uiTests
+}
+
+extension AppEnvironment {
+    static var current: AppEnvironment {
+        return ProcessInfo.processInfo.environment["RUNNING_UI_TESTS"] == "1" ? .uiTests : .production
+    }
 }
 
 struct AppConfiguration: Decodable {
@@ -10,7 +16,7 @@ struct AppConfiguration: Decodable {
 }
 
 extension AppConfiguration {
-    init?(environment: Environment) {
+    init?(environment: AppEnvironment) {
         let configurationFileName = "AppConfiguration_\(environment.rawValue)"
         guard let url = Bundle.main.url(forResource: configurationFileName, withExtension: "json"),
             let data = try? Data(contentsOf: url),

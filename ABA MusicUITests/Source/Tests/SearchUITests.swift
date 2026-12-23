@@ -9,12 +9,12 @@ class SearchUITests: BaseUITestCase {
         application.staticTexts["Alan Jackson"].tap()
         XCTAssertFalse(application.keyboards.firstMatch.waitForExistence(timeout: 2), "Keyboard was not dismissed when supposed to")
 
-        XCTAssertTrue(application.tables.firstMatch.cells.firstMatch.staticTexts["Amazing Grace"].exists)
-        application.cells.matching(NSPredicate(format: "isSelected == 1")).firstMatch.swipeLeft()
-        XCTAssertFalse(application.tables.firstMatch.cells.firstMatch.staticTexts["Amazing Grace"].isHittable)
+        XCTAssertTrue(application.buttons["Amazing Grace"].isHittable)
+        application.collectionViews.firstMatch.cells.firstMatch.scrollViews.firstMatch.swipeLeft()
+        XCTAssertFalse(application.buttons["Amazing Grace"].isOnScreen, "The rail should scroll horizontally")
 
         while !application.staticTexts["Wanda Jackson"].isHittable {
-            application.tables.firstMatch.swipeUp()
+            application.collectionViews.firstMatch.swipeUp()
         }
         XCTAssertTrue(application.staticTexts["Wanda Jackson"].isHittable, "The table view cell is supposed to be hittable after scrolling")
     }

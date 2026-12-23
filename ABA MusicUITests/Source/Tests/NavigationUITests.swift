@@ -7,7 +7,7 @@ class NavigationUITests: BaseUITestCase {
         application.searchFields.firstMatch.typeText("Beatles")
         XCTAssertTrue(application.staticTexts["The Beatles"].waitForExistence(timeout: 5), "Failed to load search results")
 
-        application.tables.firstMatch.cells.firstMatch.staticTexts["Help!"].tap()
+        application.buttons["Help!"].firstMatch.tap()
         XCTAssertTrue(application.otherElements["Video"].waitForExistence(timeout: 5), "Failed to load track details screen")
         XCTAssertTrue(application.staticTexts["Help!"].waitForExistence(timeout: 5), "Failed to load track details screen")
         XCTAssertTrue(application.staticTexts["The Beatles"].waitForExistence(timeout: 5), "Failed to load track details screen")
@@ -25,8 +25,8 @@ class NavigationUITests: BaseUITestCase {
 
         XCUIDevice.shared.orientation = .portrait
 
-        XCTAssertTrue(application.buttons.firstMatch.waitForExistence(timeout: 5), "A 'back' button should be available")
-        application.buttons.firstMatch.tap()
+        XCTAssertTrue(application.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5), "A 'back' button should be available")
+        application.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(application.searchFields["Type in to search..."].waitForExistence(timeout: 5), "Failed to pop to home screen")
     }
 
@@ -43,7 +43,7 @@ class NavigationUITests: BaseUITestCase {
         application.staticTexts["DJ Spooky & Kronos Quartet"].tap()
         XCTAssertFalse(application.keyboards.firstMatch.waitForExistence(timeout: 2), "Keyboard was not dismissed when supposed to")
 
-        application.tables.firstMatch.cells.firstMatch.staticTexts["Rebirth of a Nation"].tap()
+        application.buttons["Rebirth of a Nation"].firstMatch.tap()
         XCTAssertTrue(application.otherElements["Video"].waitForExistence(timeout: 5), "Failed to load track details screen")
         XCTAssertTrue(application.staticTexts["Rebirth of a Nation"].waitForExistence(timeout: 5), "Failed to load track details screen")
         XCTAssertTrue(application.staticTexts["DJ Spooky & Kronos Quartet"].waitForExistence(timeout: 5), "Failed to load track details screen")
@@ -61,8 +61,8 @@ class NavigationUITests: BaseUITestCase {
 
         XCUIDevice.shared.orientation = .portrait
 
-        XCTAssertTrue(application.buttons.firstMatch.waitForExistence(timeout: 5), "A 'back' button should be available")
-        application.buttons.firstMatch.tap()
+        XCTAssertTrue(application.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5), "A 'back' button should be available")
+        application.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(application.searchFields["Type in to search..."].waitForExistence(timeout: 5), "Failed to pop to home screen")
     }
 
@@ -79,7 +79,7 @@ class NavigationUITests: BaseUITestCase {
         application.staticTexts["The Beatles"].tap()
         XCTAssertFalse(application.keyboards.firstMatch.waitForExistence(timeout: 2), "Keyboard was not dismissed when supposed to")
 
-        application.tables.firstMatch.cells.firstMatch.staticTexts["Lady Madonna"].tap()
+        application.buttons["Lady Madonna"].firstMatch.tap()
         XCTAssertTrue(application.otherElements["Video"].waitForExistence(timeout: 5), "Failed to load track details screen")
         XCTAssertTrue(application.staticTexts["Lady Madonna"].waitForExistence(timeout: 5), "Failed to load track details screen")
         XCTAssertTrue(application.staticTexts["The Beatles"].waitForExistence(timeout: 5), "Failed to load track details screen")
@@ -97,8 +97,8 @@ class NavigationUITests: BaseUITestCase {
 
         XCUIDevice.shared.orientation = .portrait
 
-        XCTAssertTrue(application.buttons.firstMatch.waitForExistence(timeout: 5), "A 'back' button should be available")
-        application.buttons.firstMatch.tap()
+        XCTAssertTrue(application.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5), "A 'back' button should be available")
+        application.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(application.searchFields["Type in to search..."].waitForExistence(timeout: 5), "Failed to pop to home screen")
     }
 }

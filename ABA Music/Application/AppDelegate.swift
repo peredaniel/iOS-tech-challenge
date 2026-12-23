@@ -1,19 +1,24 @@
 import UIKit
 
-@main
-class AppDelegate: UIResponder, UIApplicationDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _: UIApplication,
-        didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
-        return true
+        supportedInterfaceOrientationsFor _: UIWindow?
+    ) -> UIInterfaceOrientationMask {
+        return OrientationController.supportedOrientations
     }
+}
 
-    func application(
-        _: UIApplication,
-        configurationForConnecting connectingSceneSession: UISceneSession,
-        options _: UIScene.ConnectionOptions
-    ) -> UISceneConfiguration {
-        return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+/// SwiftUI has no per-screen orientation API, so screens declare the orientations
+/// they support here and the app delegate relays them to UIKit.
+@MainActor
+enum OrientationController {
+    private(set) static var supportedOrientations: UIInterfaceOrientationMask = .portrait
+
+    static func allow(_ orientations: UIInterfaceOrientationMask) {
+        supportedOrientations = orientations
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
+        windowScene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations))
     }
 }

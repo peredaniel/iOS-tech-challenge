@@ -1,174 +1,141 @@
 @testable import ABA_Music
 import XCTest
 
-class HomeViewModelTests: XCTestCase {
-    var viewModel: HomeViewModelType!
-
-    override func setUp() {
-        super.setUp()
-        viewModel = HomeViewModel(repository: MockSearchRepository())
+@MainActor
+final class HomeViewModelTests: XCTestCase {
+    private func makeViewModel(searchDelay: Duration = .zero) -> (HomeViewModel, MockSearchRepository) {
+        let repository = MockSearchRepository()
+        return (HomeViewModel(repository: repository, searchDelay: searchDelay), repository)
     }
 
-    override func tearDown() {
-        viewModel = nil
-        super.tearDown()
+    // MARK: Initial state
+
+    func testInitialStateShowsWelcomeMessage() {
+        let (viewModel, repository) = makeViewModel()
+
+        XCTAssertEqual(viewModel.content, .welcome)
+        XCTAssertEqual(viewModel.searchScope, .artist)
+        XCTAssertFalse(viewModel.isLoading)
+        XCTAssertFalse(viewModel.isShowingError)
+        XCTAssertTrue(repository.searches.isEmpty)
     }
 
-    // MARK: Data source updated by term or scope changes
+    // MARK: Search by scope
 
-    func testArtistSearch() {
-        let searchTerm = "Search this artist"
-        let searchScopeIndex = 0
+    func testArtistSearch() async {
+        let (viewModel, repository) = makeViewModel()
 
-        let searchScopeExpectation = expectation(description: "dataSourceWasMutated(_:) has been called")
-        let delegate = MockDataSourceControllerDelegate()
-        delegate.didMutateDataSource = { [weak self] in
-            guard let self = self else { return }
-            XCTAssertEqual(self.viewModel.dataSource.totalRowCount, 0)
-            XCTAssertNil(self.viewModel.delegate)
-            XCTAssertEqual(self.viewModel.searchTerm, "")
-            XCTAssertEqual(self.viewModel.searchScopeIndex, searchScopeIndex)
-            searchScopeExpectation.fulfill()
-        }
-        viewModel.dataSource.delegate = delegate
-        viewModel.updateSearchScope(searchScopeIndex)
-        waitForExpectations(timeout: 1.0)
+        viewModel.searchTerm = "Jackson"
+        await viewModel.searchTask?.value
 
-        let searchTermExpectation = expectation(description: "dataSourceWasMutated(_:) has been called")
-        delegate.didMutateDataSource = { [weak self] in
-            guard let self = self else { return }
-            XCTAssertEqual(self.viewModel.dataSource.totalRowCount, 5)
-            XCTAssertNil(self.viewModel.delegate)
-            XCTAssertEqual(self.viewModel.searchTerm, searchTerm)
-            XCTAssertEqual(self.viewModel.searchScopeIndex, searchScopeIndex)
-            searchTermExpectation.fulfill()
-        }
-        viewModel.updateSearchTerm(searchTerm)
-        waitForExpectations(timeout: 1.0)
+        XCTAssertEqual(repository.searches, [.artist("Jackson")])
+        XCTAssertEqual(viewModel.artists.count, 5)
+        XCTAssertEqual(viewModel.content, .results(viewModel.artists))
+        XCTAssertFalse(viewModel.isLoading)
     }
 
-    func testSongSearch() {
-        let searchTerm = "Search this song"
-        let searchScopeIndex = 1
+    func testSongSearch() async {
+        let (viewModel, repository) = makeViewModel()
 
-        let searchScopeExpectation = expectation(description: "dataSourceWasMutated(_:) has been called")
-        let delegate = MockDataSourceControllerDelegate()
-        delegate.didMutateDataSource = { [weak self] in
-            guard let self = self else { return }
-            XCTAssertEqual(self.viewModel.dataSource.totalRowCount, 0)
-            XCTAssertNil(self.viewModel.delegate)
-            XCTAssertEqual(self.viewModel.searchTerm, "")
-            XCTAssertEqual(self.viewModel.searchScopeIndex, searchScopeIndex)
-            searchScopeExpectation.fulfill()
-        }
-        viewModel.dataSource.delegate = delegate
-        viewModel.updateSearchScope(searchScopeIndex)
-        waitForExpectations(timeout: 1.0)
+        viewModel.searchScope = .song
+        await viewModel.searchTask?.value
+        viewModel.searchTerm = "Lady Madonna"
+        await viewModel.searchTask?.value
 
-        let searchTermExpectation = expectation(description: "dataSourceWasMutated(_:) has been called")
-        delegate.didMutateDataSource = { [weak self] in
-            guard let self = self else { return }
-            XCTAssertEqual(self.viewModel.dataSource.totalRowCount, 1)
-            XCTAssertNil(self.viewModel.delegate)
-            XCTAssertEqual(self.viewModel.searchTerm, searchTerm)
-            XCTAssertEqual(self.viewModel.searchScopeIndex, searchScopeIndex)
-            searchTermExpectation.fulfill()
-        }
-        viewModel.updateSearchTerm(searchTerm)
-        waitForExpectations(timeout: 1.0)
+        XCTAssertEqual(repository.searches, [.song("Lady Madonna")])
+        XCTAssertEqual(viewModel.artists.count, 1)
     }
 
-    func testAlbumSearch() {
-        let searchTerm = "Search this song"
-        let searchScopeIndex = 2
+    func testAlbumSearch() async {
+        let (viewModel, repository) = makeViewModel()
 
-        let searchScopeExpectation = expectation(description: "dataSourceWasMutated(_:) has been called")
-        let delegate = MockDataSourceControllerDelegate()
-        delegate.didMutateDataSource = { [weak self] in
-            guard let self = self else { return }
-            XCTAssertEqual(self.viewModel.dataSource.totalRowCount, 0)
-            XCTAssertNil(self.viewModel.delegate)
-            XCTAssertEqual(self.viewModel.searchTerm, "")
-            XCTAssertEqual(self.viewModel.searchScopeIndex, searchScopeIndex)
-            searchScopeExpectation.fulfill()
-        }
-        viewModel.dataSource.delegate = delegate
-        viewModel.updateSearchScope(searchScopeIndex)
-        waitForExpectations(timeout: 1.0)
+        viewModel.searchScope = .album
+        await viewModel.searchTask?.value
+        viewModel.searchTerm = "Rebirth"
+        await viewModel.searchTask?.value
 
-        let searchTermExpectation = expectation(description: "dataSourceWasMutated(_:) has been called")
-        delegate.didMutateDataSource = { [weak self] in
-            guard let self = self else { return }
-            XCTAssertEqual(self.viewModel.dataSource.totalRowCount, 3)
-            XCTAssertNil(self.viewModel.delegate)
-            XCTAssertEqual(self.viewModel.searchTerm, searchTerm)
-            XCTAssertEqual(self.viewModel.searchScopeIndex, searchScopeIndex)
-            searchTermExpectation.fulfill()
-        }
-        viewModel.updateSearchTerm(searchTerm)
-        waitForExpectations(timeout: 1.0)
+        XCTAssertEqual(repository.searches, [.album("Rebirth")])
+        XCTAssertEqual(viewModel.artists.count, 3)
     }
 
-    // MARK: Delegate triggered by error
+    func testResultsAreSortedByArtistName() async {
+        let (viewModel, _) = makeViewModel()
 
-    func testArtistSearchError() {
-        let searchTerm = "error"
-        let searchScopeIndex = 0
+        viewModel.searchTerm = "Jackson"
+        await viewModel.searchTask?.value
 
-        let searchTermExpectation = expectation(description: "viewModelFailedToFetchData(_:) has been called")
-        let delegate = MockHomeViewModelDelegate()
-        delegate.didFailToFetchData = { [weak self] in
-            guard let self = self else { return }
-            XCTAssertEqual(self.viewModel.dataSource.totalRowCount, 0)
-            XCTAssertNotNil(self.viewModel.delegate)
-            XCTAssertEqual(self.viewModel.searchTerm, searchTerm)
-            XCTAssertEqual(self.viewModel.searchScopeIndex, searchScopeIndex)
-            searchTermExpectation.fulfill()
-        }
-        viewModel.delegate = delegate
-        viewModel.updateSearchTerm(searchTerm)
-        waitForExpectations(timeout: 1.0)
+        XCTAssertEqual(viewModel.artists.map(\.name), viewModel.artists.map(\.name).sorted())
     }
 
-    func testSongSearchError() {
-        let searchTerm = "error"
-        let searchScopeIndex = 1
+    // MARK: Debounce and cancellation
 
-        viewModel.updateSearchScope(searchScopeIndex)
+    func testTypingOnlySearchesForTheLastTerm() async {
+        let (viewModel, repository) = makeViewModel(searchDelay: .milliseconds(50))
 
-        let searchTermExpectation = expectation(description: "viewModelFailedToFetchData(_:) has been called")
-        let delegate = MockHomeViewModelDelegate()
-        delegate.didFailToFetchData = { [weak self] in
-            guard let self = self else { return }
-            XCTAssertEqual(self.viewModel.dataSource.totalRowCount, 0)
-            XCTAssertNotNil(self.viewModel.delegate)
-            XCTAssertEqual(self.viewModel.searchTerm, searchTerm)
-            XCTAssertEqual(self.viewModel.searchScopeIndex, searchScopeIndex)
-            searchTermExpectation.fulfill()
-        }
-        viewModel.delegate = delegate
-        viewModel.updateSearchTerm(searchTerm)
-        waitForExpectations(timeout: 1.0)
+        viewModel.searchTerm = "J"
+        viewModel.searchTerm = "Jack"
+        viewModel.searchTerm = "Jackson"
+        await viewModel.searchTask?.value
+
+        XCTAssertEqual(repository.searches, [.artist("Jackson")])
     }
 
-    func testAlbumSearchError() {
-        let searchTerm = "error"
-        let searchScopeIndex = 2
+    func testChangingScopeSearchesImmediately() async {
+        let (viewModel, repository) = makeViewModel(searchDelay: .seconds(60))
 
-        viewModel.updateSearchScope(searchScopeIndex)
+        viewModel.searchTerm = "Jackson"
+        viewModel.searchScope = .song
+        await viewModel.searchTask?.value
 
-        let searchTermExpectation = expectation(description: "viewModelFailedToFetchData(_:) has been called")
-        let delegate = MockHomeViewModelDelegate()
-        delegate.didFailToFetchData = { [weak self] in
-            guard let self = self else { return }
-            XCTAssertEqual(self.viewModel.dataSource.totalRowCount, 0)
-            XCTAssertNotNil(self.viewModel.delegate)
-            XCTAssertEqual(self.viewModel.searchTerm, searchTerm)
-            XCTAssertEqual(self.viewModel.searchScopeIndex, searchScopeIndex)
-            searchTermExpectation.fulfill()
-        }
-        viewModel.delegate = delegate
-        viewModel.updateSearchTerm(searchTerm)
-        waitForExpectations(timeout: 1.0)
+        XCTAssertEqual(repository.searches, [.song("Jackson")])
+        XCTAssertEqual(viewModel.artists.count, 1)
+    }
+
+    // MARK: Empty results and errors
+
+    func testSearchWithoutResultsShowsNoMatches() async {
+        let (viewModel, _) = makeViewModel()
+
+        viewModel.searchTerm = "nothing"
+        await viewModel.searchTask?.value
+
+        XCTAssertEqual(viewModel.content, .noMatches(term: "nothing"))
+    }
+
+    func testClearingSearchTermShowsWelcomeMessage() async {
+        let (viewModel, repository) = makeViewModel()
+
+        viewModel.searchTerm = "Jackson"
+        await viewModel.searchTask?.value
+        viewModel.searchTerm = ""
+        await viewModel.searchTask?.value
+
+        XCTAssertEqual(viewModel.content, .welcome)
+        XCTAssertEqual(repository.searches, [.artist("Jackson")], "An empty term should not hit the repository")
+    }
+
+    func testSearchErrorShowsAlertAndKeepsPreviousResults() async {
+        let (viewModel, _) = makeViewModel()
+
+        viewModel.searchTerm = "Jackson"
+        await viewModel.searchTask?.value
+        viewModel.searchTerm = "error"
+        await viewModel.searchTask?.value
+
+        XCTAssertTrue(viewModel.isShowingError)
+        XCTAssertFalse(viewModel.isLoading)
+        XCTAssertEqual(viewModel.artists.count, 5)
+    }
+
+    // MARK: Navigation
+
+    func testDetailsViewModelForTrack() {
+        let (viewModel, _) = makeViewModel()
+        let track = Artist.generateArtist(index: 0).tracks[0]
+
+        let detailsViewModel = viewModel.detailsViewModel(for: track)
+
+        XCTAssertEqual(detailsViewModel.trackName, track.name)
+        XCTAssertEqual(detailsViewModel.artistName, track.artist.name)
     }
 }

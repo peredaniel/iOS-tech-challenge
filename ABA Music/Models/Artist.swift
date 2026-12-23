@@ -27,3 +27,9 @@ extension Artist {
         return Artist(identifier: 0, name: "", tracks: [])
     }
 }
+
+extension Artist: Identifiable {
+    var id: Int {
+        return identifier
+    }
+}
