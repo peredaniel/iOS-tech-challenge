@@ -14,9 +14,9 @@ The code dates from 2019 and is being modernized one branch at a time. Done so f
 3. ✅ `refactor/swiftui-migration`: UIKit/storyboards/XIBs → SwiftUI; DataSourceController and AlamofireImage dropped (`AsyncImage`).
 4. ✅ `frameworks/spm-migration`: CocoaPods → Swift Package Manager.
 5. ✅ `tooling/synchronized-folders`: the three target folders are Xcode synchronized folders.
+6. ✅ `tooling/json5-project`: the project file is JSON5 (`project.xcproj`) instead of `project.pbxproj`.
 
 Still to do, in order:
-6. `tooling/json5-project`: `xcodebuild -convert-project "Xcode Project"` (JSON5 `project.xcproj`).
 7. `tooling/github-actions`: replace Travis CI.
 8. `tooling/coverage-reports`: Coveralls from GitHub Actions.
 9. `refactor/code-style`: `.swiftformat` config + CI lint.
@@ -33,9 +33,10 @@ Update this section as branches are merged.
 - No third-party dependencies in the app. Test dependencies come from Swift Package Manager, pinned in `ABA Music.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`:
   - Unit tests: SnapshotTesting 1.19 (`pointfreeco/swift-snapshot-testing`).
   - UI tests: Swifter 1.5 (`httpswift/swifter`, local HTTP mock server).
-- Ruby tooling via Bundler 1.17: fastlane 2.133, slather 2.4. CI on Travis (`.travis.yml`) is dead; coverage went to Coveralls (`.slather.yml`).
+- Ruby tooling via Bundler 1.17: fastlane 2.133, slather 2.4. CI on Travis (`.travis.yml`) is dead; coverage went to Coveralls (`.slather.yml`). Slather reads the project through the `xcodeproj` gem, which can't parse the JSON5 format.
 - Open and build `ABA Music.xcodeproj` (there is no workspace any more).
-- `ABA Music/`, `ABA MusicTests/` and `ABA MusicUITests/` are synchronized folders (project format 77): every file in them belongs to its target, so adding, moving or renaming files needs no project change. The folder layout on disk is the project layout.
+- The project is described by `ABA Music.xcodeproj/project.xcproj`, a readable JSON5 file (converted with `xcodebuild -convert-project "Xcode Project"`). It needs Xcode 27 or later; there is no `project.pbxproj` any more. Edit it by hand like any config file: folders, targets, packages and build settings are all in one place.
+- `ABA Music/`, `ABA MusicTests/` and `ABA MusicUITests/` are synchronized folders: every file in them belongs to its target, so adding, moving or renaming files needs no project change. The folder layout on disk is the project layout.
 
 ## Architecture
 
@@ -63,7 +64,7 @@ The fastlane lanes (`compile_app`, `unit_test`, `ui_test`, `full_test` in `fastl
 - UI tests find elements by the search field placeholder `"Type in to search..."`, the scope segments `Artist`/`Song`/`Album`, artist names (static texts), track cards (buttons labelled with the track name), details texts (`"Country: USA"`, `"Genre: Rock"`) and the accessibility identifiers `emptyResponseLabel` and `welcomeLabel`. Keep these stable across UI changes.
 - SwiftUI `List` shows up in UI tests as `collectionViews`, not `tables`. To check that an element was scrolled away, use `isOnScreen` (`BaseUITestCase.swift`): `isHittable` fails on off-screen elements.
 - **Snapshot tests** host SwiftUI views through `assertScreenSnapshot`/`assertComponentSnapshot` (`ABA MusicTests/Mocks/SnapshotHelpers.swift`), recorded on iPhone 18 Pro (iOS 27.3). Reference images are in `ABA MusicTests/Source/Views tests/__Snapshots__/`. To re-record, delete the images and run the tests twice. Snapshots don't render the search bar's scope bar or materials.
-- The `Info.plist` files and the snapshot reference images are excluded from their targets by the exception sets in `project.pbxproj`. Xcode ignores folder paths there, so each image is listed by itself: add new ones to the `ABA MusicTests` exception set, or they get copied into the test bundle (harmless, but untidy).
+- The `Info.plist` files and the snapshot reference images are excluded from their targets by the `membership-exceptions` in `project.xcproj`. Xcode ignores folder paths there, so each image is listed by itself: add new ones to the `ABA MusicTests` exclusions, or they get copied into the test bundle (harmless, but untidy).
 - `xcode-select` may point at the Command Line Tools. Prefix `xcodebuild` with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` if it complains.
 - The README spec is the source of truth for behavior: home is portrait-only, details can rotate. The search bar is always visible and focused on appear. Search is debounced 0.5 s. Errors show an alert; empty results show an inline message.
 
