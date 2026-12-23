@@ -8,13 +8,12 @@ Guidance for working in this repository. See `README.md` for the full rationale 
 
 ## Current status (December 2026)
 
-The code dates from 2019 and **does not build with the current toolchain (Xcode 27.3)**:
-the app and Pods targets set iOS 13.0 / 8.0 / 9.0 as their minimum, and the supported range is now 15.0–27.3.
+The code dates from 2019 and is being modernized one branch at a time. Done so far:
+1. ✅ `documentation/claude-md`: this file.
+2. ✅ `tooling/xcode-upgrade`: builds on Xcode 27.3, iOS 18 minimum, bundle ID `com.prieto-martinez.tech-challenge`, UIScene lifecycle (iOS 27 crashes without it).
+3. ✅ `refactor/swiftui-migration`: UIKit/storyboards/XIBs → SwiftUI; DataSourceController and AlamofireImage dropped (`AsyncImage`).
 
-A modernization is in progress, one branch at a time. In order:
-1. `documentation/claude-md`: this file.
-2. `tooling/xcode-upgrade`: iOS 18 minimum, recommended settings, `@main`, bundle ID `com.prieto-martinez.tech-challenge`.
-3. `refactor/swiftui-migration`: UIKit/storyboards/XIBs → SwiftUI; drop DataSourceController and AlamofireImage (use `AsyncImage`).
+Still to do, in order:
 4. `frameworks/spm-migration`: CocoaPods → Swift Package Manager.
 5. `tooling/synchronized-folders`: Xcode synchronized folders.
 6. `tooling/json5-project`: `xcodebuild -convert-project "Xcode Project"` (JSON5 `project.xcproj`).
@@ -30,9 +29,9 @@ Update this section as branches are merged.
 
 ## Stack (as of this branch)
 
-- Swift 5.0, UIKit, storyboards (`Search.storyboard`, `LaunchScreen.storyboard`) and XIB cells, iOS 13.0 minimum.
+- Swift 5 language mode, SwiftUI with the `App` lifecycle, iOS 18.0 minimum. Only `LaunchScreen.storyboard` remains.
 - CocoaPods 1.8.3. `Pods/` **is checked into the repo**. `pod` is not installed locally, so do not expect `pod install` to work.
-  - App: AlamofireImage 3.5 (+ Alamofire 4.8), DataSourceController 1.0 (the repo owner's own library, no longer maintained).
+  - The app no longer uses any pod. The Podfile and `Pods/` still list AlamofireImage and DataSourceController until the SPM migration removes CocoaPods.
   - Unit tests: SnapshotTesting 1.6. UI tests: Swifter 1.4.7 (local HTTP mock server).
 - Ruby tooling via Bundler 1.17: fastlane 2.133, slather 2.4. CI on Travis (`.travis.yml`) is dead; coverage went to Coveralls (`.slather.yml`).
 - Always open/build `ABA Music.xcworkspace` (until the SPM migration).
@@ -42,9 +41,11 @@ Update this section as branches are merged.
 MVVM with Android Clean Architecture-style service and repository layers:
 - `ABA Music/Services/`: `SearchService` (`SearchServiceType`) builds the iTunes `/search` request with `URLSession` and decodes `SearchResponse`.
 - `ABA Music/Repositories/`: `SearchRepository` (`SearchRepositoryType`) exposes use cases (`searchMusicVideos(artist:|song:|album:)`) and maps `SearchResponse` → domain models `Artist`/`Track` (`Models/*+Mapper.swift`).
-- `ABA Music/Views & view models/`: view controllers (`Home`, `Track details`, `Track player`) and their view models, plus cell view models driven by DataSourceController.
-- Dependency injection: `AppDelegate` reads `AppConfiguration_<environment>.json` (`baseUrl`) and injects `HomeViewModel(repository:)` into the root `HomeViewController`. Each view model creates the next screen's view model.
-- View models talk to views through delegate protocols; async work uses completion handlers.
+- `ABA Music/Views & view models/Screens/`: `HomeView` + `HomeViewModel` (`@Observable`, `@MainActor`), `TrackDetailsView` + `TrackDetailsViewModel`, and `TrackPlayerView` (wraps `AVPlayerViewController`: SwiftUI's `VideoPlayer` always shows controls).
+- `ABA Music/Views & view models/Components/`: `SearchResultRowView`/`SearchResultRowModel` (an artist and its rail of tracks), `SearchResultCardView`/`SearchResultCardModel` (a track), `ArtworkImage` (`AsyncImage` + placeholder).
+- Dependency injection: `ABAMusicApp` reads `AppConfiguration_<AppEnvironment>.json` (`baseUrl`) and builds `HomeViewModel(repository:)`. `HomeViewModel.detailsViewModel(for:)` creates the next screen's view model.
+- Search: setting `searchTerm` debounces 0.5 s and changing `searchScope` searches at once. Each new search cancels the one in flight (`searchTask`, which tests await). The service/repository still use completion handlers, bridged with a continuation until the async/await branch.
+- Orientation: SwiftUI has no per-screen API, so screens call `OrientationController.allow(_:)` and `AppDelegate` relays the mask to UIKit.
 
 ## Build and test
 
@@ -58,8 +59,10 @@ The fastlane lanes (`compile_app`, `unit_test`, `ui_test`, `full_test` in `fastl
 ## Gotchas
 
 - **UI tests** launch the app with env var `RUNNING_UI_TESTS=1`, which switches to `AppConfiguration_uiTests.json` (`http://localhost:8080/`). `MockServer` (built on Swifter, in `ABA MusicUITests/MockServer/`) serves the stubs from `ABA MusicUITests/Source/Server responses/`. `Info.plist` has an ATS exception for `localhost`.
-- UI tests find elements by the search field placeholder `"Type in to search..."`, the scope segments `Artist`/`Song`/`Album`, static texts (artist names, `"Country: USA"`, `"Genre: Rock"`) and the accessibility identifiers `emptyResponseLabel` and `welcomeLabel`. Keep these stable across UI changes.
-- **Snapshot tests** depend on the device and OS. Reference images are in `ABA MusicTests/Source/Views tests/__Snapshots__/` and must be re-recorded when the simulator or UI changes.
+- UI tests find elements by the search field placeholder `"Type in to search..."`, the scope segments `Artist`/`Song`/`Album`, artist names (static texts), track cards (buttons labelled with the track name), details texts (`"Country: USA"`, `"Genre: Rock"`) and the accessibility identifiers `emptyResponseLabel` and `welcomeLabel`. Keep these stable across UI changes.
+- SwiftUI `List` shows up in UI tests as `collectionViews`, not `tables`. To check that an element was scrolled away, use `isOnScreen` (`BaseUITestCase.swift`): `isHittable` fails on off-screen elements.
+- **Snapshot tests** host SwiftUI views through `assertScreenSnapshot`/`assertComponentSnapshot` (`ABA MusicTests/Mocks/SnapshotHelpers.swift`), recorded on iPhone 18 Pro (iOS 27.3). Reference images are in `ABA MusicTests/Source/Views tests/__Snapshots__/`. To re-record, delete the images and run the tests twice. Snapshots don't render the search bar's scope bar or materials.
+- `xcode-select` may point at the Command Line Tools. Prefix `xcodebuild` with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` if it complains.
 - The README spec is the source of truth for behavior: home is portrait-only, details can rotate. The search bar is always visible and focused on appear. Search is debounced 0.5 s. Errors show an alert; empty results show an inline message.
 
 ## Conventions
