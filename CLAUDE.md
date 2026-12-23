@@ -15,9 +15,9 @@ The code dates from 2019 and is being modernized one branch at a time. Done so f
 4. ✅ `frameworks/spm-migration`: CocoaPods → Swift Package Manager.
 5. ✅ `tooling/synchronized-folders`: the three target folders are Xcode synchronized folders.
 6. ✅ `tooling/json5-project`: the project file is JSON5 (`project.xcproj`) instead of `project.pbxproj`.
+7. ✅ `tooling/github-actions`: CI on GitHub Actions (`.github/workflows/ci.yml`), fastlane 2.243 on Ruby 3.4.
 
 Still to do, in order:
-7. `tooling/github-actions`: replace Travis CI.
 8. `tooling/coverage-reports`: Coveralls from GitHub Actions.
 9. `refactor/code-style`: `.swiftformat` config + CI lint.
 10. `refactor/async-await`: service/repository layers to async/await.
@@ -33,7 +33,7 @@ Update this section as branches are merged.
 - No third-party dependencies in the app. Test dependencies come from Swift Package Manager, pinned in `ABA Music.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`:
   - Unit tests: SnapshotTesting 1.19 (`pointfreeco/swift-snapshot-testing`).
   - UI tests: Swifter 1.5 (`httpswift/swifter`, local HTTP mock server).
-- Ruby tooling via Bundler 1.17: fastlane 2.133, slather 2.4. CI on Travis (`.travis.yml`) is dead; coverage went to Coveralls (`.slather.yml`). Slather reads the project through the `xcodeproj` gem, which can't parse the JSON5 format.
+- Ruby 3.4 (`.ruby-version`) with Bundler 4: fastlane 2.243, slather 2.8. Coverage used to go to Coveralls (`.slather.yml`), but nothing uploads it yet. Slather reads the project through the `xcodeproj` gem, which can't parse the JSON5 format.
 - Open and build `ABA Music.xcodeproj` (there is no workspace any more).
 - The project is described by `ABA Music.xcodeproj/project.xcproj`, a readable JSON5 file (converted with `xcodebuild -convert-project "Xcode Project"`). It needs Xcode 27 or later; there is no `project.pbxproj` any more. Edit it by hand like any config file: folders, targets, packages and build settings are all in one place.
 - `ABA Music/`, `ABA MusicTests/` and `ABA MusicUITests/` are synchronized folders: every file in them belongs to its target, so adding, moving or renaming files needs no project change. The folder layout on disk is the project layout.
@@ -56,7 +56,14 @@ MVVM with Android Clean Architecture-style service and repository layers:
 xcodebuild -project "ABA Music.xcodeproj" -scheme "ABA Music" \
   -destination "platform=iOS Simulator,name=iPhone 18 Pro" test
 ```
-The fastlane lanes (`compile_app`, `unit_test`, `ui_test`, `full_test` in `fastlane/Fastfile`) pin an SDK version and are outdated.
+The same through fastlane, as CI runs it (`device` and `ios_version` are optional; the default is the newest iPhone 18 Pro runtime):
+```sh
+bundle install
+bundle exec fastlane compile_app      # build-for-testing
+bundle exec fastlane full_test        # also unit_test, ui_test; results in fastlane/test_output/
+```
+
+**CI** (`.github/workflows/ci.yml`) runs `compile_app` and then `full_test` on pull requests and pushes to `develop` and `master`. It runs on GitHub's `xcode-27` runner (free for public repos) with Xcode 27.2 and the iPhone 18 Pro iOS 27.2 simulator, because the runner has no iOS 27.3 simulator yet. The result bundle is uploaded as an artifact when it fails.
 
 ## Gotchas
 
