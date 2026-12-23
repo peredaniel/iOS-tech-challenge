@@ -44,3 +44,12 @@ extension XCUIElement {
         typeText(deleteString)
     }
 }
+
+extension XCUIElement {
+    /// Whether the element is fully inside the app's window. Unlike `isHittable`, it
+    /// returns `false` for elements scrolled away instead of failing the test.
+    var isOnScreen: Bool {
+        guard exists, !frame.isEmpty else { return false }
+        return XCUIApplication().windows.firstMatch.frame.contains(frame)
+    }
+}

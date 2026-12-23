@@ -51,3 +51,13 @@ extension Track {
         )
     }
 }
+
+extension Track: Identifiable, Hashable {
+    var id: Int {
+        return identifier
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(identifier)
+    }
+}
