@@ -7,8 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		4443128DA3117CC3FAC69BC6 /* Pods_ABA_MusicUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1325838F46456027B52F079 /* Pods_ABA_MusicUITests.framework */; };
-		861067A0F6F540EE0EB4889F /* Pods_ABA_Music.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E05B3E277D1E98033BCBA05D /* Pods_ABA_Music.framework */; };
+		D31EF6D6127BE44FB9B7A2DF /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = A72F56B33D86416403B0D4BE /* SnapshotTesting */; };
+		1017ECD15DBEF6D0FCBFBDA6 /* Swifter in Frameworks */ = {isa = PBXBuildFile; productRef = EF2FEA95B49E7B5952C0B63E /* Swifter */; };
 		8B0CEE4321B54C2700C39C58 /* Artist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B0CEE4221B54C2700C39C58 /* Artist.swift */; };
 		8B4699BC21975EE100A82349 /* TrackDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B4699BB21975EE100A82349 /* TrackDetailsView.swift */; };
 		8BC33F4A21944CDE00E3759C /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BC33F4921944CDE00E3759C /* AppDelegate.swift */; };
@@ -16,7 +16,6 @@
 		8BC33F4C21944CDE00E3759C /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BC33F4B21944CDE00E3759C /* HomeView.swift */; };
 		8BC33F5121944CDF00E3759C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8BC33F5021944CDF00E3759C /* Assets.xcassets */; };
 		8BC33F5421944CDF00E3759C /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 8BC33F5221944CDF00E3759C /* LaunchScreen.storyboard */; };
-		980D63085AC1F41300E2D288 /* Pods_ABA_MusicTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A3CC18A205AAE9C8AE379516 /* Pods_ABA_MusicTests.framework */; };
 		9F03E987234E2AFE000E0BA6 /* TrackPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F03E986234E2AFE000E0BA6 /* TrackPlayerView.swift */; };
 		9F03E989234E2B13000E0BA6 /* TrackPlayerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F03E988234E2B13000E0BA6 /* TrackPlayerViewModel.swift */; };
 		9F03E997234E60A5000E0BA6 /* SearchResultCardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F03E996234E60A5000E0BA6 /* SearchResultCardModel.swift */; };
@@ -93,12 +92,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		1464AEF378D341A8EE5DA71D /* Pods-ABA MusicUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ABA MusicUITests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-ABA MusicUITests/Pods-ABA MusicUITests.debug.xcconfig"; sourceTree = "<group>"; };
-		45ED02C84F597252B53B6A63 /* Pods-ABA MusicUITests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ABA MusicUITests.release.xcconfig"; path = "Pods/Target Support Files/Pods-ABA MusicUITests/Pods-ABA MusicUITests.release.xcconfig"; sourceTree = "<group>"; };
-		5559EF89746914D3CD9937D8 /* Pods-ABA MusicTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ABA MusicTests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-ABA MusicTests/Pods-ABA MusicTests.debug.xcconfig"; sourceTree = "<group>"; };
-		581F2A21C841711C6B8A69A9 /* Pods-ABA MusicTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ABA MusicTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-ABA MusicTests/Pods-ABA MusicTests.release.xcconfig"; sourceTree = "<group>"; };
-		71DEC0EE01917AA36C5F79A0 /* Pods-ABA Music.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ABA Music.debug.xcconfig"; path = "Pods/Target Support Files/Pods-ABA Music/Pods-ABA Music.debug.xcconfig"; sourceTree = "<group>"; };
-		8128708AB1E783950E2487E6 /* Pods-ABA Music.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ABA Music.release.xcconfig"; path = "Pods/Target Support Files/Pods-ABA Music/Pods-ABA Music.release.xcconfig"; sourceTree = "<group>"; };
 		8B0CEE4221B54C2700C39C58 /* Artist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Artist.swift; sourceTree = "<group>"; };
 		8B4699BB21975EE100A82349 /* TrackDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackDetailsView.swift; sourceTree = "<group>"; };
 		8BC33F4621944CDE00E3759C /* ABA Music.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ABA Music.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -168,9 +161,6 @@
 		9FE92AC6234C86CD00BD4AA1 /* Beatles_artistTerm.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = Beatles_artistTerm.json; sourceTree = "<group>"; };
 		9FE92AC7234C86CD00BD4AA1 /* EmptyResponse_artistTerm.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = EmptyResponse_artistTerm.json; sourceTree = "<group>"; };
 		9FE92AC8234C86CD00BD4AA1 /* Jackson_artistTerm.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = Jackson_artistTerm.json; sourceTree = "<group>"; };
-		A3CC18A205AAE9C8AE379516 /* Pods_ABA_MusicTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ABA_MusicTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		E05B3E277D1E98033BCBA05D /* Pods_ABA_Music.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ABA_Music.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		F1325838F46456027B52F079 /* Pods_ABA_MusicUITests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ABA_MusicUITests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -178,7 +168,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				861067A0F6F540EE0EB4889F /* Pods_ABA_Music.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -186,7 +175,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				980D63085AC1F41300E2D288 /* Pods_ABA_MusicTests.framework in Frameworks */,
+				D31EF6D6127BE44FB9B7A2DF /* SnapshotTesting in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -194,7 +183,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4443128DA3117CC3FAC69BC6 /* Pods_ABA_MusicUITests.framework in Frameworks */,
+				1017ECD15DBEF6D0FCBFBDA6 /* Swifter in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -240,8 +229,6 @@
 				8BC33F5D21944CDF00E3759C /* ABA MusicTests */,
 				8BC33F6821944CDF00E3759C /* ABA MusicUITests */,
 				8BC33F4721944CDE00E3759C /* Products */,
-				8E23556507A773AF7566731B /* Pods */,
-				CD115EEF2EF5580EEB68B4F6 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -289,19 +276,6 @@
 				8BC33F6B21944CDF00E3759C /* Info.plist */,
 			);
 			path = "ABA MusicUITests";
-			sourceTree = "<group>";
-		};
-		8E23556507A773AF7566731B /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				71DEC0EE01917AA36C5F79A0 /* Pods-ABA Music.debug.xcconfig */,
-				8128708AB1E783950E2487E6 /* Pods-ABA Music.release.xcconfig */,
-				5559EF89746914D3CD9937D8 /* Pods-ABA MusicTests.debug.xcconfig */,
-				581F2A21C841711C6B8A69A9 /* Pods-ABA MusicTests.release.xcconfig */,
-				1464AEF378D341A8EE5DA71D /* Pods-ABA MusicUITests.debug.xcconfig */,
-				45ED02C84F597252B53B6A63 /* Pods-ABA MusicUITests.release.xcconfig */,
-			);
-			name = Pods;
 			sourceTree = "<group>";
 		};
 		9F03E985234E2AD8000E0BA6 /* Track player */ = {
@@ -563,16 +537,6 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		CD115EEF2EF5580EEB68B4F6 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				E05B3E277D1E98033BCBA05D /* Pods_ABA_Music.framework */,
-				A3CC18A205AAE9C8AE379516 /* Pods_ABA_MusicTests.framework */,
-				F1325838F46456027B52F079 /* Pods_ABA_MusicUITests.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -580,11 +544,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8BC33F6E21944CDF00E3759C /* Build configuration list for PBXNativeTarget "ABA Music" */;
 			buildPhases = (
-				2833473AED96F35E6725C839 /* [CP] Check Pods Manifest.lock */,
 				8BC33F4221944CDE00E3759C /* Sources */,
 				8BC33F4321944CDE00E3759C /* Frameworks */,
 				8BC33F4421944CDE00E3759C /* Resources */,
-				51028B6A99A2CFAD3917951F /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -599,11 +561,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8BC33F7121944CDF00E3759C /* Build configuration list for PBXNativeTarget "ABA MusicTests" */;
 			buildPhases = (
-				0F25C84261C5B691F708DEE1 /* [CP] Check Pods Manifest.lock */,
 				8BC33F5621944CDF00E3759C /* Sources */,
 				8BC33F5721944CDF00E3759C /* Frameworks */,
 				8BC33F5821944CDF00E3759C /* Resources */,
-				A5DF90A0ED8E7A47ADF76EAF /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -611,6 +571,9 @@
 				8BC33F5C21944CDF00E3759C /* PBXTargetDependency */,
 			);
 			name = "ABA MusicTests";
+			packageProductDependencies = (
+				A72F56B33D86416403B0D4BE /* SnapshotTesting */,
+			);
 			productName = "ABA MusicTests";
 			productReference = 8BC33F5A21944CDF00E3759C /* ABA MusicTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -619,11 +582,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8BC33F7421944CDF00E3759C /* Build configuration list for PBXNativeTarget "ABA MusicUITests" */;
 			buildPhases = (
-				874351A11810941FEC1DEBDC /* [CP] Check Pods Manifest.lock */,
 				8BC33F6121944CDF00E3759C /* Sources */,
 				8BC33F6221944CDF00E3759C /* Frameworks */,
 				8BC33F6321944CDF00E3759C /* Resources */,
-				48BEC950591CE8A8C672D59B /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -631,6 +592,9 @@
 				8BC33F6721944CDF00E3759C /* PBXTargetDependency */,
 			);
 			name = "ABA MusicUITests";
+			packageProductDependencies = (
+				EF2FEA95B49E7B5952C0B63E /* Swifter */,
+			);
 			productName = "ABA MusicUITests";
 			productReference = 8BC33F6521944CDF00E3759C /* ABA MusicUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -670,6 +634,10 @@
 				Base,
 			);
 			mainGroup = 8BC33F3D21944CDE00E3759C;
+			packageReferences = (
+				4B6906468D198D91AAE98171 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
+				225BBFA9A057F9752AAD8B15 /* XCRemoteSwiftPackageReference "swifter" */,
+			);
 			productRefGroup = 8BC33F4721944CDE00E3759C /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -718,126 +686,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		0F25C84261C5B691F708DEE1 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-ABA MusicTests-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		2833473AED96F35E6725C839 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-ABA Music-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		48BEC950591CE8A8C672D59B /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ABA MusicUITests/Pods-ABA MusicUITests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ABA MusicUITests/Pods-ABA MusicUITests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ABA MusicUITests/Pods-ABA MusicUITests-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		51028B6A99A2CFAD3917951F /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ABA Music/Pods-ABA Music-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ABA Music/Pods-ABA Music-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ABA Music/Pods-ABA Music-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		874351A11810941FEC1DEBDC /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-ABA MusicUITests-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		A5DF90A0ED8E7A47ADF76EAF /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ABA MusicTests/Pods-ABA MusicTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ABA MusicTests/Pods-ABA MusicTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ABA MusicTests/Pods-ABA MusicTests-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		8BC33F4221944CDE00E3759C /* Sources */ = {
@@ -943,7 +791,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				DEAD_CODE_STRIPPING = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -1009,7 +857,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				DEAD_CODE_STRIPPING = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -1065,7 +913,6 @@
 		};
 		8BC33F6F21944CDF00E3759C /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 71DEC0EE01917AA36C5F79A0 /* Pods-ABA Music.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
@@ -1085,7 +932,6 @@
 		};
 		8BC33F7021944CDF00E3759C /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8128708AB1E783950E2487E6 /* Pods-ABA Music.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
@@ -1105,7 +951,6 @@
 		};
 		8BC33F7221944CDF00E3759C /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5559EF89746914D3CD9937D8 /* Pods-ABA MusicTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
@@ -1126,7 +971,6 @@
 		};
 		8BC33F7321944CDF00E3759C /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 581F2A21C841711C6B8A69A9 /* Pods-ABA MusicTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
@@ -1147,7 +991,6 @@
 		};
 		8BC33F7521944CDF00E3759C /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1464AEF378D341A8EE5DA71D /* Pods-ABA MusicUITests.debug.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = "ABA MusicUITests/Info.plist";
@@ -1166,7 +1009,6 @@
 		};
 		8BC33F7621944CDF00E3759C /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 45ED02C84F597252B53B6A63 /* Pods-ABA MusicUITests.release.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = "ABA MusicUITests/Info.plist";
@@ -1223,6 +1065,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4B6906468D198D91AAE98171 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.19.7;
+			};
+		};
+		225BBFA9A057F9752AAD8B15 /* XCRemoteSwiftPackageReference "swifter" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/httpswift/swifter";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.5.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A72F56B33D86416403B0D4BE /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4B6906468D198D91AAE98171 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
+		};
+		EF2FEA95B49E7B5952C0B63E /* Swifter */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 225BBFA9A057F9752AAD8B15 /* XCRemoteSwiftPackageReference "swifter" */;
+			productName = Swifter;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8BC33F3E21944CDE00E3759C /* Project object */;
 }

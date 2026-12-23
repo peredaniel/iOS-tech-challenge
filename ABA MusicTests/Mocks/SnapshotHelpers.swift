@@ -6,30 +6,40 @@ extension XCTestCase {
     /// Snapshots a whole screen on an iPhone-sized canvas.
     func assertScreenSnapshot<Content: View>(
         of view: Content,
-        file: StaticString = #file,
+        fileID: StaticString = #fileID,
+        file filePath: StaticString = #filePath,
         testName: String = #function,
-        line: UInt = #line
+        line: UInt = #line,
+        column: UInt = #column
     ) {
-        let controller = UIHostingController(rootView: view)
-        assertSnapshot(matching: controller, as: .image(on: .iPhoneX), file: file, testName: testName, line: line)
+        assertSnapshot(
+            of: view,
+            as: .image(layout: .device(config: .iPhoneX)),
+            fileID: fileID,
+            file: filePath,
+            testName: testName,
+            line: line,
+            column: column
+        )
     }
 
-    /// Snapshots a component at its natural height on an iPhone-wide canvas.
+    /// Snapshots a component at its natural size.
     func assertComponentSnapshot<Content: View>(
         of view: Content,
-        width: CGFloat = 375,
-        file: StaticString = #file,
+        fileID: StaticString = #fileID,
+        file filePath: StaticString = #filePath,
         testName: String = #function,
-        line: UInt = #line
+        line: UInt = #line,
+        column: UInt = #column
     ) {
-        let controller = UIHostingController(rootView: view.background(Color.white))
-        let fittingSize = controller.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
         assertSnapshot(
-            matching: controller,
-            as: .image(size: CGSize(width: width, height: fittingSize.height)),
-            file: file,
+            of: view.background(Color.white),
+            as: .image(layout: .sizeThatFits),
+            fileID: fileID,
+            file: filePath,
             testName: testName,
-            line: line
+            line: line,
+            column: column
         )
     }
 }
