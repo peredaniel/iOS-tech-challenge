@@ -13,9 +13,9 @@ The code dates from 2019 and is being modernized one branch at a time. Done so f
 2. ✅ `tooling/xcode-upgrade`: builds on Xcode 27.3, iOS 18 minimum, bundle ID `com.prieto-martinez.tech-challenge`, UIScene lifecycle (iOS 27 crashes without it).
 3. ✅ `refactor/swiftui-migration`: UIKit/storyboards/XIBs → SwiftUI; DataSourceController and AlamofireImage dropped (`AsyncImage`).
 4. ✅ `frameworks/spm-migration`: CocoaPods → Swift Package Manager.
+5. ✅ `tooling/synchronized-folders`: the three target folders are Xcode synchronized folders.
 
 Still to do, in order:
-5. `tooling/synchronized-folders`: Xcode synchronized folders.
 6. `tooling/json5-project`: `xcodebuild -convert-project "Xcode Project"` (JSON5 `project.xcproj`).
 7. `tooling/github-actions`: replace Travis CI.
 8. `tooling/coverage-reports`: Coveralls from GitHub Actions.
@@ -35,6 +35,7 @@ Update this section as branches are merged.
   - UI tests: Swifter 1.5 (`httpswift/swifter`, local HTTP mock server).
 - Ruby tooling via Bundler 1.17: fastlane 2.133, slather 2.4. CI on Travis (`.travis.yml`) is dead; coverage went to Coveralls (`.slather.yml`).
 - Open and build `ABA Music.xcodeproj` (there is no workspace any more).
+- `ABA Music/`, `ABA MusicTests/` and `ABA MusicUITests/` are synchronized folders (project format 77): every file in them belongs to its target, so adding, moving or renaming files needs no project change. The folder layout on disk is the project layout.
 
 ## Architecture
 
@@ -62,6 +63,7 @@ The fastlane lanes (`compile_app`, `unit_test`, `ui_test`, `full_test` in `fastl
 - UI tests find elements by the search field placeholder `"Type in to search..."`, the scope segments `Artist`/`Song`/`Album`, artist names (static texts), track cards (buttons labelled with the track name), details texts (`"Country: USA"`, `"Genre: Rock"`) and the accessibility identifiers `emptyResponseLabel` and `welcomeLabel`. Keep these stable across UI changes.
 - SwiftUI `List` shows up in UI tests as `collectionViews`, not `tables`. To check that an element was scrolled away, use `isOnScreen` (`BaseUITestCase.swift`): `isHittable` fails on off-screen elements.
 - **Snapshot tests** host SwiftUI views through `assertScreenSnapshot`/`assertComponentSnapshot` (`ABA MusicTests/Mocks/SnapshotHelpers.swift`), recorded on iPhone 18 Pro (iOS 27.3). Reference images are in `ABA MusicTests/Source/Views tests/__Snapshots__/`. To re-record, delete the images and run the tests twice. Snapshots don't render the search bar's scope bar or materials.
+- The `Info.plist` files and the snapshot reference images are excluded from their targets by the exception sets in `project.pbxproj`. Xcode ignores folder paths there, so each image is listed by itself: add new ones to the `ABA MusicTests` exception set, or they get copied into the test bundle (harmless, but untidy).
 - `xcode-select` may point at the Command Line Tools. Prefix `xcodebuild` with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` if it complains.
 - The README spec is the source of truth for behavior: home is portrait-only, details can rotate. The search bar is always visible and focused on appear. Search is debounced 0.5 s. Errors show an alert; empty results show an inline message.
 
