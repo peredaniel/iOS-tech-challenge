@@ -4,9 +4,6 @@ import XCTest
 
 extension XCTestCase {
     /// Snapshots a whole screen on an iPhone-sized canvas.
-    ///
-    /// UIKit animations are disabled while the snapshot is taken: the search bar animates its
-    /// scope bar when it gets focus, and on slower machines (CI) the snapshot would catch it halfway.
     func assertScreenSnapshot<Content: View>(
         of view: Content,
         fileID: StaticString = #fileID,
@@ -15,8 +12,6 @@ extension XCTestCase {
         line: UInt = #line,
         column: UInt = #column
     ) {
-        UIView.setAnimationsEnabled(false)
-        defer { UIView.setAnimationsEnabled(true) }
         assertSnapshot(
             of: view,
             as: .image(layout: .device(config: .iPhoneX)),
