@@ -1,13 +1,13 @@
 import Foundation
 
-enum SearchServiceError: Swift.Error, Equatable {
+enum SearchServiceError: Swift.Error, Equatable, Sendable {
     case invalidURL
     case invalidQueryParameters
     case unexpectedStatusCode(Int)
     case parsingError
 }
 
-class SearchService {
+final class SearchService: Sendable {
     private enum QueryItemKey: String {
         case attribute
         case entity

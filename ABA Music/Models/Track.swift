@@ -1,32 +1,14 @@
-class Track: Equatable, Comparable {
-    var identifier: Int
-    var artist: Artist
-    var name: String
-    var previewUrl: String
-    var artworkUrl100: String
-    var primaryGenreName: String
-    var country: String
-    var releaseDate: Double
-
-    init(
-        identifier: Int,
-        artist: Artist,
-        name: String,
-        previewUrl: String,
-        artworkUrl100: String,
-        primaryGenreName: String,
-        country: String,
-        releaseDate: Double
-    ) {
-        self.identifier = identifier
-        self.artist = artist
-        self.name = name
-        self.previewUrl = previewUrl
-        self.artworkUrl100 = artworkUrl100
-        self.primaryGenreName = primaryGenreName
-        self.country = country
-        self.releaseDate = releaseDate
-    }
+/// A music video. Two tracks are equal when they have the same identifier. `artist` is
+/// the track's artist without their tracks.
+struct Track: Sendable, Equatable, Comparable {
+    let identifier: Int
+    let artist: Artist
+    let name: String
+    let previewUrl: String
+    let artworkUrl100: String
+    let primaryGenreName: String
+    let country: String
+    let releaseDate: Double
 
     static func == (lhs: Track, rhs: Track) -> Bool {
         lhs.identifier == rhs.identifier

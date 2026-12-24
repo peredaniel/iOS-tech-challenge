@@ -1,9 +1,9 @@
-struct SearchResponse: Decodable {
+struct SearchResponse: Decodable, Sendable {
     enum Constant {
         static let dateFormat = "yyyy-MM-dd'T'HH:mm:ssZ"
     }
 
-    struct Result: Decodable {
+    struct Result: Decodable, Sendable {
         let artistId: Int
         let artistName: String
         let artworkUrl100: String

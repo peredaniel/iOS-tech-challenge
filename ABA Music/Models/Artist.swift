@@ -1,17 +1,9 @@
-class Artist: Equatable, Comparable {
-    var identifier: Int
-    var name: String
+/// An artist and the tracks found for them. Two artists are equal when they have the
+/// same identifier, whatever tracks each one holds.
+struct Artist: Sendable, Equatable, Comparable {
+    let identifier: Int
+    let name: String
     var tracks: [Track]
-
-    init(
-        identifier: Int,
-        name: String,
-        tracks: [Track]
-    ) {
-        self.identifier = identifier
-        self.name = name
-        self.tracks = tracks
-    }
 
     static func == (lhs: Artist, rhs: Artist) -> Bool {
         lhs.identifier == rhs.identifier

@@ -1,11 +1,11 @@
-class SearchRepository {
+final class SearchRepository: Sendable {
     private enum SearchParameters {
         static let media = "musicVideo"
         static let entity = "musicVideo"
         static let limit: Int = 200
     }
 
-    enum SearchScope: String {
+    enum SearchScope: String, Sendable {
         case album = "albumTerm"
         case artist = "artistTerm"
         case song = "songTerm"
@@ -44,16 +44,18 @@ private extension SearchRepository {
         return parseSearchResults(response.results)
     }
 
+    /// Groups the results that have a preview by artist, keeping the order in which
+    /// each artist first appears.
     func parseSearchResults(_ results: [SearchResponse.Result]) -> [Artist] {
         var artists: [Artist] = []
-        for result in results {
-            guard result.previewUrl != nil else { continue }
-            let artist = Artist(searchResult: result)
-            if let foundArtist = artists.first(where: { $0.identifier == artist.identifier }) {
-                foundArtist.tracks.append(Track(searchResult: result))
+        var indexByArtistId: [Int: Int] = [:]
+        for result in results where result.previewUrl != nil {
+            let track = Track(searchResult: result)
+            if let index = indexByArtistId[result.artistId] {
+                artists[index].tracks.append(track)
             } else {
-                artist.tracks.append(Track(searchResult: result))
-                artists.append(artist)
+                indexByArtistId[result.artistId] = artists.count
+                artists.append(Artist(identifier: result.artistId, name: result.artistName, tracks: [track]))
             }
         }
         return artists

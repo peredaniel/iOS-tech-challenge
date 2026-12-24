@@ -1,4 +1,4 @@
-protocol SearchServiceType {
+protocol SearchServiceType: Sendable {
     func search(
         _ term: String,
         media: String,
