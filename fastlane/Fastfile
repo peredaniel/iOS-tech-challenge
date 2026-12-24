@@ -45,6 +45,42 @@ platform :ios do
 		run_tests("ABA Music", options)
 	end
 
+	##################
+	# Coverage lanes #
+	##################
+
+	desc "Converts the coverage of the latest test run into an LCOV file for the app's sources."
+	desc "Run it after full_test (or unit_test, ui_test). Writes fastlane/test_output/lcov.info."
+	desc "Usage example: fastlane coverage_report result_bundle:'fastlane/test_output/ABA Music.xcresult' (optional)"
+	lane :coverage_report do |options|
+		repo_root = File.expand_path("..", __dir__)
+		result_bundle = File.expand_path(options[:result_bundle] || "fastlane/test_output/ABA Music.xcresult", repo_root)
+		UI.user_error!("No result bundle at #{result_bundle}. Run the tests first.") unless File.exist?(result_bundle)
+
+		require "json"
+		require "shellwords"
+		coverage = JSON.parse(sh("xcrun xccov view --archive --json #{result_bundle.shellescape}", log: false))
+
+		# Only the app's own sources count, as in the original Slather setup (no tests, no packages).
+		source_directory = File.join(repo_root, "ABA Music") + "/"
+		records = coverage.keys.select { |path| path.start_with?(source_directory) }.sort.map do |path|
+			lines = coverage[path].select { |line| line["isExecutable"] }
+			hit = lines.count { |line| line["executionCount"].to_i > 0 }
+			[
+				"SF:#{path.delete_prefix(repo_root + '/')}",
+				*lines.map { |line| "DA:#{line['line']},#{line['executionCount'].to_i}" },
+				"LF:#{lines.count}",
+				"LH:#{hit}",
+				"end_of_record"
+			].join("\n")
+		end
+		UI.user_error!("The result bundle has no coverage for #{source_directory}") if records.empty?
+
+		output = File.join(repo_root, "fastlane/test_output/lcov.info")
+		File.write(output, records.join("\n") + "\n")
+		UI.success("Wrote coverage for #{records.count} files to #{output}")
+	end
+
 	###############
 	# Build lanes #
 	###############

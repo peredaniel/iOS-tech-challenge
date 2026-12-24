@@ -1,7 +1,0 @@
-coverage_service: coveralls
-xcodeproj: ABA Music.xcodeproj
-scheme: ABA Music
-source_directory: ABA Music/*
-ignore:
-  - ABA MusicTests/*
-  - ABA MusicUITests/*

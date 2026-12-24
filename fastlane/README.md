@@ -45,6 +45,18 @@ Runs the app's full test suite.
 
 Usage example: fastlane full_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)
 
+### ios coverage_report
+
+```sh
+[bundle exec] fastlane ios coverage_report
+```
+
+Converts the coverage of the latest test run into an LCOV file for the app's sources.
+
+Run it after full_test (or unit_test, ui_test). Writes fastlane/test_output/lcov.info.
+
+Usage example: fastlane coverage_report result_bundle:'fastlane/test_output/ABA Music.xcresult' (optional)
+
 ### ios compile_app
 
 ```sh
