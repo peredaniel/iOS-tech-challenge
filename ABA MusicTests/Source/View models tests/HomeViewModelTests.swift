@@ -1,5 +1,5 @@
-@testable import ABA_Music
 import XCTest
+@testable import ABA_Music
 
 @MainActor
 final class HomeViewModelTests: XCTestCase {

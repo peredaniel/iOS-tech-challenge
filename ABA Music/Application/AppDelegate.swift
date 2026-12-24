@@ -5,7 +5,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _: UIApplication,
         supportedInterfaceOrientationsFor _: UIWindow?
     ) -> UIInterfaceOrientationMask {
-        return OrientationController.supportedOrientations
+        OrientationController.supportedOrientations
     }
 }
 

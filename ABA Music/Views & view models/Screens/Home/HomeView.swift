@@ -59,10 +59,14 @@ struct HomeView: View {
         case .welcome:
             MessageView(text: Constant.welcomeMessage, font: .system(size: 21), color: .secondary)
                 .accessibilityIdentifier("welcomeLabel")
-        case .noMatches(let term):
-            MessageView(text: "No matches found for your search:\n'\(term)'\n\n🤯", font: .system(size: 19), color: .primary)
-                .accessibilityIdentifier("emptyResponseLabel")
-        case .results(let artists):
+        case let .noMatches(term):
+            MessageView(
+                text: "No matches found for your search:\n'\(term)'\n\n🤯",
+                font: .system(size: 19),
+                color: .primary
+            )
+            .accessibilityIdentifier("emptyResponseLabel")
+        case let .results(artists):
             List(artists) { artist in
                 SearchResultRowView(model: SearchResultRowModel(artist: artist))
             }

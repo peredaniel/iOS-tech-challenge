@@ -1,5 +1,5 @@
-@testable import ABA_Music
 import Foundation
+@testable import ABA_Music
 
 extension Artist {
     static func generateArtist(index: Int) -> Artist {

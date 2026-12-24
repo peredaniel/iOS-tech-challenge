@@ -1,5 +1,5 @@
-@testable import ABA_Music
 import XCTest
+@testable import ABA_Music
 
 class SearchRepositoryTests: XCTestCase {
     var repository: SearchRepository!
@@ -21,7 +21,7 @@ class SearchRepositoryTests: XCTestCase {
 
         repository.searchMusicVideos(artist: term) { result in
             switch result {
-            case .success(let artists):
+            case let .success(artists):
                 XCTAssertEqual(artists.count, 0)
             case .failure:
                 // The result should not be an error! If so, fail the test and fix it.
@@ -35,10 +35,13 @@ class SearchRepositoryTests: XCTestCase {
 
         repository.searchMusicVideos(artist: term) { result in
             switch result {
-            case .success(let artists):
+            case let .success(artists):
                 XCTAssertEqual(artists.count, 1)
-                XCTAssertEqual(artists.map { $0.name.lowercased() }.filter { $0.contains(term.lowercased()) }.count, artists.count)
-                XCTAssertEqual(artists.flatMap { $0.tracks }.count, 24)
+                XCTAssertEqual(
+                    artists.map { $0.name.lowercased() }.filter { $0.contains(term.lowercased()) }.count,
+                    artists.count
+                )
+                XCTAssertEqual(artists.flatMap(\.tracks).count, 24)
             case .failure:
                 // The result should not be an error! If so, fail the test and fix it.
                 XCTAssertTrue(false)
@@ -51,10 +54,13 @@ class SearchRepositoryTests: XCTestCase {
 
         repository.searchMusicVideos(artist: term) { result in
             switch result {
-            case .success(let artists):
+            case let .success(artists):
                 XCTAssertEqual(artists.count, 10)
-                XCTAssertEqual(artists.map { $0.name.lowercased() }.filter { $0.contains(term.lowercased()) }.count, artists.count)
-                XCTAssertEqual(artists.flatMap { $0.tracks }.count, 110)
+                XCTAssertEqual(
+                    artists.map { $0.name.lowercased() }.filter { $0.contains(term.lowercased()) }.count,
+                    artists.count
+                )
+                XCTAssertEqual(artists.flatMap(\.tracks).count, 110)
             case .failure:
                 // The result should not be an error! If so, fail the test and fix it.
                 XCTAssertTrue(false)
@@ -69,7 +75,7 @@ class SearchRepositoryTests: XCTestCase {
             case .success:
                 // The result should not be a succes! If so, fail the test and fix it.
                 XCTAssertTrue(false)
-            case .failure(let error):
+            case let .failure(error):
                 XCTAssertEqual(error as? SearchServiceError, SearchServiceError.parsingError)
             }
         }
@@ -82,7 +88,7 @@ class SearchRepositoryTests: XCTestCase {
 
         repository.searchMusicVideos(album: term) { result in
             switch result {
-            case .success(let artists):
+            case let .success(artists):
                 XCTAssertEqual(artists.count, 0)
             case .failure:
                 // The result should not be an error! If so, fail the test and fix it.
@@ -96,9 +102,9 @@ class SearchRepositoryTests: XCTestCase {
 
         repository.searchMusicVideos(album: term) { result in
             switch result {
-            case .success(let artists):
+            case let .success(artists):
                 XCTAssertEqual(artists.count, 1)
-                XCTAssertEqual(artists.flatMap { $0.tracks }.count, 1)
+                XCTAssertEqual(artists.flatMap(\.tracks).count, 1)
             case .failure:
                 // The result should not be an error! If so, fail the test and fix it.
                 XCTAssertTrue(false)
@@ -111,9 +117,9 @@ class SearchRepositoryTests: XCTestCase {
 
         repository.searchMusicVideos(album: term) { result in
             switch result {
-            case .success(let artists):
+            case let .success(artists):
                 XCTAssertEqual(artists.count, 4)
-                XCTAssertEqual(artists.flatMap { $0.tracks }.count, 44)
+                XCTAssertEqual(artists.flatMap(\.tracks).count, 44)
             case .failure:
                 // The result should not be an error! If so, fail the test and fix it.
                 XCTAssertTrue(false)
@@ -128,7 +134,7 @@ class SearchRepositoryTests: XCTestCase {
             case .success:
                 // The result should not be a succes! If so, fail the test and fix it.
                 XCTAssertTrue(false)
-            case .failure(let error):
+            case let .failure(error):
                 XCTAssertEqual(error as? SearchServiceError, SearchServiceError.parsingError)
             }
         }
@@ -141,7 +147,7 @@ class SearchRepositoryTests: XCTestCase {
 
         repository.searchMusicVideos(song: term) { result in
             switch result {
-            case .success(let artists):
+            case let .success(artists):
                 XCTAssertEqual(artists.count, 0)
             case .failure:
                 // The result should not be an error! If so, fail the test and fix it.
@@ -155,10 +161,10 @@ class SearchRepositoryTests: XCTestCase {
 
         repository.searchMusicVideos(song: term) { result in
             switch result {
-            case .success(let artists):
-                let tracks = artists.flatMap { $0.tracks }
+            case let .success(artists):
+                let tracks = artists.flatMap(\.tracks)
                 XCTAssertEqual(artists.count, 1)
-                XCTAssertEqual(tracks.map { $0.name }.filter { $0.contains(term) }.count, tracks.count)
+                XCTAssertEqual(tracks.map(\.name).filter { $0.contains(term) }.count, tracks.count)
                 XCTAssertEqual(tracks.count, 1)
             case .failure:
                 // The result should not be an error! If so, fail the test and fix it.
@@ -172,10 +178,10 @@ class SearchRepositoryTests: XCTestCase {
 
         repository.searchMusicVideos(song: term) { result in
             switch result {
-            case .success(let artists):
-                let tracks = artists.flatMap { $0.tracks }
+            case let .success(artists):
+                let tracks = artists.flatMap(\.tracks)
                 XCTAssertEqual(artists.count, 15)
-                XCTAssertEqual(tracks.map { $0.name }.filter { $0.contains(term) }.count, tracks.count)
+                XCTAssertEqual(tracks.map(\.name).filter { $0.contains(term) }.count, tracks.count)
                 XCTAssertEqual(tracks.count, 24)
             case .failure:
                 // The result should not be an error! If so, fail the test and fix it.
@@ -191,7 +197,7 @@ class SearchRepositoryTests: XCTestCase {
             case .success:
                 // The result should not be a succes! If so, fail the test and fix it.
                 XCTAssertTrue(false)
-            case .failure(let error):
+            case let .failure(error):
                 XCTAssertEqual(error as? SearchServiceError, SearchServiceError.parsingError)
             }
         }

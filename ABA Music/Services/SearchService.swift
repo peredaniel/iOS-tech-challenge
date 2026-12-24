@@ -47,7 +47,7 @@ extension SearchService: SearchServiceType {
             URLQueryItem(name: QueryItemKey.media.rawValue, value: media),
             URLQueryItem(name: QueryItemKey.entity.rawValue, value: entity),
             URLQueryItem(name: QueryItemKey.attribute.rawValue, value: attribute),
-            URLQueryItem(name: QueryItemKey.limit.rawValue, value: "\(limit)")
+            URLQueryItem(name: QueryItemKey.limit.rawValue, value: "\(limit)"),
         ]
 
         guard let url = urlComponents.url else {
@@ -56,7 +56,7 @@ extension SearchService: SearchServiceType {
         }
 
         URLSession.shared.dataTask(with: url) { data, _, error in
-            guard error == nil, let data = data else {
+            guard error == nil, let data else {
                 completion(.failure(error!))
                 return
             }

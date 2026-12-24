@@ -1,0 +1,29 @@
+# SwiftFormat configuration: Ray Wenderlich Swift style guide, with 4-space indentation.
+# Check: swiftformat --lint .    Fix: swiftformat .
+
+--minversion 0.64
+--swiftversion 5.10
+
+# Files
+--exclude fastlane,**/__Snapshots__,DerivedData,.build
+
+# Indentation and wrapping
+--indent 4
+--maxwidth 120
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--closingparen balanced
+--ranges no-space
+
+# Style
+--self remove
+--importgrouping testable-last
+--header strip
+--commas always
+--semicolons never
+
+# Disabled rules
+# numberFormatting: iTunes identifiers aren't quantities, so 1358426502 stays as it is.
+# noForceUnwrapInTests: turning force unwraps into XCTUnwrap changes test behavior, not just format.
+--disable numberFormatting,noForceUnwrapInTests

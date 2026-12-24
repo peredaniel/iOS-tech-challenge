@@ -1,5 +1,5 @@
-@testable import ABA_Music
 import XCTest
+@testable import ABA_Music
 
 class ArtistMapperTests: XCTestCase {
     func testMapperToArtistIsCorrect() {
@@ -11,9 +11,13 @@ class ArtistMapperTests: XCTestCase {
     }
 
     private func loadMockFromBundle() -> SearchResponse? {
-        guard let url = Bundle(for: MockSearchService.self).url(forResource: "Lady Madonna_songTerm", withExtension: "json"),
-            let data = try? Data(contentsOf: url),
-            let response = try? JSONDecoder().decode(SearchResponse.self, from: data) else {
+        guard let url = Bundle(for: MockSearchService.self).url(
+                  forResource: "Lady Madonna_songTerm",
+                  withExtension: "json"
+              ),
+              let data = try? Data(contentsOf: url),
+              let response = try? JSONDecoder().decode(SearchResponse.self, from: data)
+        else {
             print("Could not read JSON file!")
             return nil
         }

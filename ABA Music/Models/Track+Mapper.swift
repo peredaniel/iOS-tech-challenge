@@ -2,6 +2,7 @@ import Foundation
 
 extension Track {
     convenience init(searchResult: SearchResponse.Result) {
+        let releaseDate = DateFormatter(format: SearchResponse.Constant.dateFormat).date(from: searchResult.releaseDate)
         self.init(
             identifier: searchResult.trackId,
             artist: Artist(searchResult: searchResult),
@@ -10,7 +11,7 @@ extension Track {
             artworkUrl100: searchResult.artworkUrl100,
             primaryGenreName: searchResult.primaryGenreName,
             country: searchResult.country,
-            releaseDate: DateFormatter(format: SearchResponse.Constant.dateFormat).date(from: searchResult.releaseDate)?.timeIntervalSince1970 ?? 0.0
+            releaseDate: releaseDate?.timeIntervalSince1970 ?? 0.0
         )
     }
 }

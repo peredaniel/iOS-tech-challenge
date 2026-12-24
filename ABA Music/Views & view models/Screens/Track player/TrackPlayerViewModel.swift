@@ -14,6 +14,6 @@ class TrackPlayerViewModel {
 
 extension TrackPlayerViewModel: TrackPlayerViewModelType {
     var playerItem: AVPlayerItem {
-        return AVPlayerItem(asset: AVURLAsset(url: url, options: nil))
+        AVPlayerItem(asset: AVURLAsset(url: url, options: nil))
     }
 }

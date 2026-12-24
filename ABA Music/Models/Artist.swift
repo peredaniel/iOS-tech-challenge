@@ -14,22 +14,22 @@ class Artist: Equatable, Comparable {
     }
 
     static func == (lhs: Artist, rhs: Artist) -> Bool {
-        return lhs.identifier == rhs.identifier
+        lhs.identifier == rhs.identifier
     }
 
     static func < (lhs: Artist, rhs: Artist) -> Bool {
-        return lhs.name.compare(rhs.name) == .orderedAscending
+        lhs.name.compare(rhs.name) == .orderedAscending
     }
 }
 
 extension Artist {
     static var fallback: Artist {
-        return Artist(identifier: 0, name: "", tracks: [])
+        Artist(identifier: 0, name: "", tracks: [])
     }
 }
 
 extension Artist: Identifiable {
     var id: Int {
-        return identifier
+        identifier
     }
 }

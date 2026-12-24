@@ -45,9 +45,11 @@ final class MockServer {
             return
         }
 
-        let response: (HttpRequest) -> HttpResponse
-        if let responseBody = try? JSONSerialization.data(withJSONObject: json, options: .sortedKeys) {
-            response = { _ in
+        let response: (HttpRequest) -> HttpResponse = if let responseBody = try? JSONSerialization.data(
+            withJSONObject: json,
+            options: .sortedKeys
+        ) {
+            { _ in
                 .raw(
                     stub.statusCode,
                     stub.responseDetail ?? "OK",
@@ -56,7 +58,7 @@ final class MockServer {
                 )
             }
         } else {
-            response = { _ in .internalServerError }
+            { _ in .internalServerError }
         }
 
         switch stub.method {
@@ -70,7 +72,7 @@ final class MockServer {
 private extension MockServer {
     func setupNotFoundResponse() {
         server.notFoundHandler = { [weak self] (request: HttpRequest) in
-            guard let self = self else { return .notFound }
+            guard let self else { return .notFound }
             let notImplemented = "Response not implemented:"
             let method = "* Method: \(request.method)"
             let endpoint = "* Endpoint: \(request.path)"
@@ -83,7 +85,7 @@ private extension MockServer {
                 endpoint,
                 parameters,
                 queryParameters,
-                body
+                body,
             ].joined(separator: "\n")
             os_log("%{public}@", log: self.logger, type: .debug, message)
             return .notFound
@@ -95,12 +97,13 @@ private extension MockServer {
         route: String?
     ) -> Any? {
         guard let fileUrl = Bundle(for: MockServer.self).url(forResource: filename, withExtension: "json"),
-            let data = try? Data(contentsOf: fileUrl, options: .uncached),
-            let json = try? JSONSerialization.jsonObject(with: data, options: .mutableContainers),
-            var jsonObject = json as? [String: Any] else {
+              let data = try? Data(contentsOf: fileUrl, options: .uncached),
+              let json = try? JSONSerialization.jsonObject(with: data, options: .mutableContainers),
+              var jsonObject = json as? [String: Any]
+        else {
             return nil
         }
-        if let route = route {
+        if let route {
             let components = route.components(separatedBy: "/")
             for component in components {
                 if let subJson = jsonObject[component] as? [String: Any] {

@@ -1,5 +1,5 @@
-@testable import ABA_Music
 import Foundation
+@testable import ABA_Music
 
 struct MockTrackDetailsViewModel: TrackDetailsViewModelType {
     let artistName: String

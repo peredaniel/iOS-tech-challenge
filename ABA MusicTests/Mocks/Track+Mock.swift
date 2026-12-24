@@ -1,9 +1,9 @@
-@testable import ABA_Music
 import Foundation
+@testable import ABA_Music
 
 extension Track {
     static func generateMock(artist: Artist, index: Int) -> Track {
-        return Track(
+        Track(
             identifier: index,
             artist: artist,
             name: "Mock track number \(index + 1)",

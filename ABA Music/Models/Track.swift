@@ -29,17 +29,17 @@ class Track: Equatable, Comparable {
     }
 
     static func == (lhs: Track, rhs: Track) -> Bool {
-        return lhs.identifier == rhs.identifier
+        lhs.identifier == rhs.identifier
     }
 
     static func < (lhs: Track, rhs: Track) -> Bool {
-        return lhs.releaseDate < rhs.releaseDate
+        lhs.releaseDate < rhs.releaseDate
     }
 }
 
 extension Track {
     static var fallback: Track {
-        return Track(
+        Track(
             identifier: 0,
             artist: .fallback,
             name: "",
@@ -54,7 +54,7 @@ extension Track {
 
 extension Track: Identifiable, Hashable {
     var id: Int {
-        return identifier
+        identifier
     }
 
     func hash(into hasher: inout Hasher) {

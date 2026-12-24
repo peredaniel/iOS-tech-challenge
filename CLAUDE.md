@@ -17,9 +17,9 @@ The code dates from 2019 and is being modernized one branch at a time. Done so f
 6. ✅ `tooling/json5-project`: the project file is JSON5 (`project.xcproj`) instead of `project.pbxproj`.
 7. ✅ `tooling/github-actions`: CI on GitHub Actions (`.github/workflows/ci.yml`), fastlane 2.243 on Ruby 3.4.
 8. ✅ `tooling/coverage-reports`: CI uploads coverage to Coveralls (LCOV built from the result bundle; Slather removed).
+9. ✅ `refactor/code-style`: SwiftFormat config, lint build phase in Xcode, lint step in CI.
 
 Still to do, in order:
-9. `refactor/code-style`: `.swiftformat` config + CI lint.
 10. `refactor/async-await`: service/repository layers to async/await.
 11. `refactor/swift-concurrency`: Sendable models, Swift 6 language mode.
 12. `testing/snapshot-tests`: re-record snapshots, fix UI tests.
@@ -74,11 +74,16 @@ bundle exec fastlane coverage_report  # LCOV from the latest full_test result bu
 - SwiftUI `List` shows up in UI tests as `collectionViews`, not `tables`. To check that an element was scrolled away, use `isOnScreen` (`BaseUITestCase.swift`): `isHittable` fails on off-screen elements.
 - **Snapshot tests** host SwiftUI views through `assertScreenSnapshot`/`assertComponentSnapshot` (`ABA MusicTests/Mocks/SnapshotHelpers.swift`), recorded on iPhone 18 Pro (iOS 27.3). Reference images are in `ABA MusicTests/Source/Views tests/__Snapshots__/`. To re-record, delete the images and run the tests twice. Snapshots don't render the search bar's scope bar or materials.
 - The `Info.plist` files and the snapshot reference images are excluded from their targets by the `membership-exceptions` in `project.xcproj`. Xcode ignores folder paths there, so each image is listed by itself: add new ones to the `ABA MusicTests` exclusions, or they get copied into the test bundle (harmless, but untidy).
+- `ENABLE_USER_SCRIPT_SANDBOXING` is `NO`: a sandboxed script can't read the subfolders of a synchronized folder, which the SwiftFormat phase needs. Keep that in mind before adding other script phases.
 - `xcode-select` may point at the Command Line Tools. Prefix `xcodebuild` with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` if it complains.
 - The README spec is the source of truth for behavior: home is portrait-only, details can rotate. The search bar is always visible and focused on appear. Search is debounced 0.5 s. Errors show an alert; empty results show an inline message.
 
 ## Conventions
 
-- **Code style**: Ray Wenderlich Swift style guide, but with **4-space indentation**; formatted with SwiftFormat.
+- **Code style**: Ray Wenderlich Swift style guide, but with **4-space indentation**, enforced by SwiftFormat 0.64 (`brew install swiftformat`) with `.swiftformat` at the repo root:
+  - Fix: run `swiftformat .` from the repo root before committing. Check only: `swiftformat --lint .`
+  - Every target has a "SwiftFormat" build phase that lints its folder and shows violations as Xcode warnings. It never rewrites files, and it skips with a warning if SwiftFormat isn't installed.
+  - CI runs `swiftformat --lint` first and fails on any violation, with annotations on the PR.
+  - Disabled rules: `numberFormatting` (iTunes IDs aren't quantities) and `noForceUnwrapInTests` (it changes test behavior).
 - **Branching**: a GitFlow variant with one branch per *task*, named by topic: `documentation/`, `feature/`, `frameworks/`, `refactor/`, `reskin/`, `testing/`, `tooling/`.
 - Every branch merges into `develop` through a pull request, and tests must pass first. `develop` → `master` happens through a release PR. Keep old branches (they are part of the challenge history).

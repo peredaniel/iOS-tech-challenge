@@ -4,7 +4,7 @@ class BaseUITestCase: XCTestCase {
     let mockServer = MockServer()
     let application = XCUIApplication()
     var isRealDevice: Bool {
-        return ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == nil
+        ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == nil
     }
 
     override func setUp() {

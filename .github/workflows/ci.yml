@@ -27,6 +27,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Check code style
+        # SwiftFormat ships with the runner image; .swiftformat requires 0.64 or later.
+        run: |
+          swiftformat --version
+          swiftformat --lint --reporter github-actions-log --relative-paths .
+
       - name: Select Xcode
         run: sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app"
 

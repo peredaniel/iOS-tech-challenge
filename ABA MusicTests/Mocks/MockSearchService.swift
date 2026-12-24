@@ -1,5 +1,5 @@
-@testable import ABA_Music
 import Foundation
+@testable import ABA_Music
 
 class MockSearchService: SearchServiceType {
     func search(
@@ -11,7 +11,8 @@ class MockSearchService: SearchServiceType {
         completion: @escaping (Result<SearchResponse, Error>) -> Void
     ) {
         guard let data = loadFromBundle("\(term)_\(attribute)"),
-            let response = try? JSONDecoder().decode(SearchResponse.self, from: data) else {
+              let response = try? JSONDecoder().decode(SearchResponse.self, from: data)
+        else {
             completion(.failure(SearchServiceError.parsingError))
             return
         }
@@ -26,7 +27,8 @@ private extension MockSearchService {
             file = "EmptyResponse" + fileName
         }
         guard let url = Bundle(for: MockSearchService.self).url(forResource: file, withExtension: "json"),
-            let data = try? Data(contentsOf: url) else {
+              let data = try? Data(contentsOf: url)
+        else {
             print("Could not read JSON file!")
             return nil
         }
