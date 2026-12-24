@@ -18,9 +18,9 @@ The code dates from 2019 and is being modernized one branch at a time. Done so f
 7. ✅ `tooling/github-actions`: CI on GitHub Actions (`.github/workflows/ci.yml`), fastlane 2.243 on Ruby 3.4.
 8. ✅ `tooling/coverage-reports`: CI uploads coverage to Coveralls (LCOV built from the result bundle; Slather removed).
 9. ✅ `refactor/code-style`: SwiftFormat config, lint build phase in Xcode, lint step in CI.
+10. ✅ `refactor/async-await`: service and repository layers are `async throws`; `SearchService` has its own tests.
 
 Still to do, in order:
-10. `refactor/async-await`: service/repository layers to async/await.
 11. `refactor/swift-concurrency`: Sendable models, Swift 6 language mode.
 12. `testing/snapshot-tests`: re-record snapshots, fix UI tests.
 13. `documentation/readme`: update the README.
@@ -42,12 +42,12 @@ Update this section as branches are merged.
 ## Architecture
 
 MVVM with Android Clean Architecture-style service and repository layers:
-- `ABA Music/Services/`: `SearchService` (`SearchServiceType`) builds the iTunes `/search` request with `URLSession` and decodes `SearchResponse`.
-- `ABA Music/Repositories/`: `SearchRepository` (`SearchRepositoryType`) exposes use cases (`searchMusicVideos(artist:|song:|album:)`) and maps `SearchResponse` → domain models `Artist`/`Track` (`Models/*+Mapper.swift`).
+- `ABA Music/Services/`: `SearchService` (`SearchServiceType`) builds the iTunes `/search` request, fetches it with an injected `URLSession` (`session.data(from:)`) and decodes `SearchResponse`. It throws `SearchServiceError` (`invalidURL`, `invalidQueryParameters`, `unexpectedStatusCode`, `parsingError`) and passes network errors through.
+- `ABA Music/Repositories/`: `SearchRepository` (`SearchRepositoryType`) exposes `async throws` use cases (`searchMusicVideos(artist:|song:|album:)`) and maps `SearchResponse` → domain models `Artist`/`Track` (`Models/*+Mapper.swift`).
 - `ABA Music/Views & view models/Screens/`: `HomeView` + `HomeViewModel` (`@Observable`, `@MainActor`), `TrackDetailsView` + `TrackDetailsViewModel`, and `TrackPlayerView` (wraps `AVPlayerViewController`: SwiftUI's `VideoPlayer` always shows controls).
 - `ABA Music/Views & view models/Components/`: `SearchResultRowView`/`SearchResultRowModel` (an artist and its rail of tracks), `SearchResultCardView`/`SearchResultCardModel` (a track), `ArtworkImage` (`AsyncImage` + placeholder).
 - Dependency injection: `ABAMusicApp` reads `AppConfiguration_<AppEnvironment>.json` (`baseUrl`) and builds `HomeViewModel(repository:)`. `HomeViewModel.detailsViewModel(for:)` creates the next screen's view model.
-- Search: setting `searchTerm` debounces 0.5 s and changing `searchScope` searches at once. Each new search cancels the one in flight (`searchTask`, which tests await). The service/repository still use completion handlers, bridged with a continuation until the async/await branch.
+- Search: setting `searchTerm` debounces 0.5 s and changing `searchScope` searches at once. Each new search cancels the one in flight (`searchTask`, which tests await). Cancelling a search also cancels its request, and a cancelled search never shows the error alert.
 - Orientation: SwiftUI has no per-screen API, so screens call `OrientationController.allow(_:)` and `AppDelegate` relays the mask to UIKit.
 
 ## Build and test
@@ -72,6 +72,7 @@ bundle exec fastlane coverage_report  # LCOV from the latest full_test result bu
 - **UI tests** launch the app with env var `RUNNING_UI_TESTS=1`, which switches to `AppConfiguration_uiTests.json` (`http://localhost:8080/`). `MockServer` (built on Swifter, in `ABA MusicUITests/MockServer/`) serves the stubs from `ABA MusicUITests/Source/Server responses/`. `Info.plist` has an ATS exception for `localhost`.
 - UI tests find elements by the search field placeholder `"Type in to search..."`, the scope segments `Artist`/`Song`/`Album`, artist names (static texts), track cards (buttons labelled with the track name), details texts (`"Country: USA"`, `"Genre: Rock"`) and the accessibility identifiers `emptyResponseLabel` and `welcomeLabel`. Keep these stable across UI changes.
 - SwiftUI `List` shows up in UI tests as `collectionViews`, not `tables`. To check that an element was scrolled away, use `isOnScreen` (`BaseUITestCase.swift`): `isHittable` fails on off-screen elements.
+- `SearchServiceTests` stub the network with `MockURLProtocol` (`ABA MusicTests/Mocks/`): pass `MockURLProtocol.session()` to `SearchService` and set `requestHandler`. Repository and view model tests use `MockSearchService` (JSON files in `ABA MusicTests/Resources/`) and `MockSearchRepository` instead.
 - **Snapshot tests** host SwiftUI views through `assertScreenSnapshot`/`assertComponentSnapshot` (`ABA MusicTests/Mocks/SnapshotHelpers.swift`), recorded on iPhone 18 Pro (iOS 27.3). Reference images are in `ABA MusicTests/Source/Views tests/__Snapshots__/`. To re-record, delete the images and run the tests twice. Snapshots don't render the search bar's scope bar or materials.
 - The `Info.plist` files and the snapshot reference images are excluded from their targets by the `membership-exceptions` in `project.xcproj`. Xcode ignores folder paths there, so each image is listed by itself: add new ones to the `ABA MusicTests` exclusions, or they get copied into the test bundle (harmless, but untidy).
 - `ENABLE_USER_SCRIPT_SANDBOXING` is `NO`: a sandboxed script can't read the subfolders of a synchronized folder, which the SwiftFormat phase needs. Keep that in mind before adding other script phases.
