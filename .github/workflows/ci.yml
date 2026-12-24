@@ -57,6 +57,17 @@ jobs:
       - name: Run all tests
         run: bundle exec fastlane full_test device:"$DEVICE" ios_version:"$IOS_VERSION"
 
+      - name: Convert coverage to LCOV
+        run: bundle exec fastlane coverage_report
+
+      - name: Upload coverage to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          file: fastlane/test_output/lcov.info
+          format: lcov
+          # A Coveralls outage shouldn't block merging.
+          fail-on-error: false
+
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@v7
