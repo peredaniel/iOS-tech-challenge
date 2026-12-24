@@ -1,53 +1,66 @@
 fastlane documentation
-================
+----
+
 # Installation
 
 Make sure you have the latest version of the Xcode command line tools installed:
 
-```
+```sh
 xcode-select --install
 ```
 
-Install _fastlane_ using
-```
-[sudo] gem install fastlane -NV
-```
-or alternatively using `brew cask install fastlane`
+For _fastlane_ installation instructions, see [Installing _fastlane_](https://docs.fastlane.tools/#installing-fastlane)
 
 # Available Actions
-### unit_test
-```
-fastlane unit_test
-```
-Runs app's unit tests in the specified device.
 
-Usage example: fastlane unit_test device:'iPhone 8' ios_version:'12.4'
-### ui_test
-```
-fastlane ui_test
-```
-Runs app's UI tests in the specified device.
+## iOS
 
-Usage example: fastlane ui_test device:'iPhone 8' ios_version:'12.4'
-### full_test
-```
-fastlane full_test
-```
-Runs app's full test suite in the specified device.
+### ios unit_test
 
-Usage example: fastlane full_test device:'iPhone 8' ios_version:'12.4'
-### compile_app
+```sh
+[bundle exec] fastlane ios unit_test
 ```
-fastlane compile_app
+
+Runs the app's unit and snapshot tests.
+
+Usage example: fastlane unit_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)
+
+### ios ui_test
+
+```sh
+[bundle exec] fastlane ios ui_test
 ```
-Builds the app for the specified iOS version.
 
-This lane is to make sure that the app builds correctly and that breaking API changes are detected before deployment.
+Runs the app's UI tests.
 
-Usage example: fastlane build_app ios_version:'12.4'
+Usage example: fastlane ui_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)
+
+### ios full_test
+
+```sh
+[bundle exec] fastlane ios full_test
+```
+
+Runs the app's full test suite.
+
+Usage example: fastlane full_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)
+
+### ios compile_app
+
+```sh
+[bundle exec] fastlane ios compile_app
+```
+
+Builds the app and its test targets for the simulator.
+
+This lane makes sure that everything compiles before running any test, thus catching compilation errors early.
+
+Usage example: fastlane compile_app device:'iPhone 18 Pro' ios_version:'27.3' (both optional)
 
 ----
 
-This README.md is auto-generated and will be re-generated every time [fastlane](https://fastlane.tools) is run.
-More information about fastlane can be found on [fastlane.tools](https://fastlane.tools).
-The documentation of fastlane can be found on [docs.fastlane.tools](https://docs.fastlane.tools).
+This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
+
+More information about _fastlane_ can be found on [fastlane.tools](https://fastlane.tools).
+
+The documentation of _fastlane_ can be found on [docs.fastlane.tools](https://docs.fastlane.tools).
