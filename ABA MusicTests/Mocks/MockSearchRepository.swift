@@ -1,5 +1,5 @@
-@testable import ABA_Music
 import Foundation
+@testable import ABA_Music
 
 /// Answers synchronously: "error" fails, "nothing" returns no artists, and any other term
 /// returns 3 artists for albums, 5 for artists and 1 for songs.
@@ -30,11 +30,11 @@ final class MockSearchRepository: SearchRepositoryType {
     private func result(for term: String, artistCount: Int) -> Result<[Artist], Error> {
         switch term {
         case "error":
-            return .failure(SearchServiceError.invalidQueryParameters)
+            .failure(SearchServiceError.invalidQueryParameters)
         case "nothing":
-            return .success([])
+            .success([])
         default:
-            return .success((0..<artistCount).map { Artist.generateArtist(index: $0) })
+            .success((0..<artistCount).map { Artist.generateArtist(index: $0) })
         }
     }
 }

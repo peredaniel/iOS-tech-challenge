@@ -4,8 +4,8 @@ import XCTest
 
 extension XCTestCase {
     /// Snapshots a whole screen on an iPhone-sized canvas.
-    func assertScreenSnapshot<Content: View>(
-        of view: Content,
+    func assertScreenSnapshot(
+        of view: some View,
         fileID: StaticString = #fileID,
         file filePath: StaticString = #filePath,
         testName: String = #function,
@@ -24,8 +24,8 @@ extension XCTestCase {
     }
 
     /// Snapshots a component at its natural size.
-    func assertComponentSnapshot<Content: View>(
-        of view: Content,
+    func assertComponentSnapshot(
+        of view: some View,
         fileID: StaticString = #fileID,
         file filePath: StaticString = #filePath,
         testName: String = #function,

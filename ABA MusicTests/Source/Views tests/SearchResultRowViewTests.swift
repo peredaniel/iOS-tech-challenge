@@ -1,6 +1,6 @@
-@testable import ABA_Music
 import SwiftUI
 import XCTest
+@testable import ABA_Music
 
 final class SearchResultRowViewTests: XCTestCase {
     /// Rows are rendered the way the home screen shows them: in a plain list inside a

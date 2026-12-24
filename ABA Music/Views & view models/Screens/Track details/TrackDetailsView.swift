@@ -14,7 +14,7 @@ struct TrackDetailsView: View {
 
     /// On iPhone, a compact vertical size class means landscape: the video takes the whole screen.
     private var isFullScreen: Bool {
-        return verticalSizeClass == .compact
+        verticalSizeClass == .compact
     }
 
     var body: some View {

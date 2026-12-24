@@ -1,5 +1,5 @@
-@testable import ABA_Music
 import XCTest
+@testable import ABA_Music
 
 @MainActor
 final class HomeViewTests: XCTestCase {
@@ -8,7 +8,7 @@ final class HomeViewTests: XCTestCase {
             repository: SearchRepository(service: MockSearchService()),
             searchDelay: .zero
         )
-        if let term = term {
+        if let term {
             viewModel.searchTerm = term
             await viewModel.searchTask?.value
         }
@@ -16,19 +16,19 @@ final class HomeViewTests: XCTestCase {
     }
 
     func testInitialState() async {
-        assertScreenSnapshot(of: HomeView(viewModel: await makeViewModel()))
+        await assertScreenSnapshot(of: HomeView(viewModel: makeViewModel()))
     }
 
     func testSearchByArtistMultipleResults() async {
-        assertScreenSnapshot(of: HomeView(viewModel: await makeViewModel(searchingFor: "Jackson")))
+        await assertScreenSnapshot(of: HomeView(viewModel: makeViewModel(searchingFor: "Jackson")))
     }
 
     func testSearchByArtistSingleResult() async {
-        assertScreenSnapshot(of: HomeView(viewModel: await makeViewModel(searchingFor: "Beatles")))
+        await assertScreenSnapshot(of: HomeView(viewModel: makeViewModel(searchingFor: "Beatles")))
     }
 
     func testSearchWithoutResults() async {
         // MockSearchService serves EmptyResponse_artistTerm.json for this term.
-        assertScreenSnapshot(of: HomeView(viewModel: await makeViewModel(searchingFor: "EmptyResponse")))
+        await assertScreenSnapshot(of: HomeView(viewModel: makeViewModel(searchingFor: "EmptyResponse")))
     }
 }

@@ -55,7 +55,7 @@ final class HomeViewModel {
     }
 
     func detailsViewModel(for track: Track) -> TrackDetailsViewModel {
-        return TrackDetailsViewModel(track: track)
+        TrackDetailsViewModel(track: track)
     }
 }
 
@@ -92,10 +92,10 @@ private extension HomeViewModel {
         isLoading = false
 
         switch result {
-        case .success(let artists):
+        case let .success(artists):
             self.artists = artists.sorted()
             lastSearchedTerm = term
-        case .failure(let error):
+        case let .failure(error):
             logger.error("Search for '\(term, privacy: .private)' failed: \(error.localizedDescription)")
             isShowingError = true
         }
@@ -105,7 +105,7 @@ private extension HomeViewModel {
         _ term: String,
         in scope: SearchRepository.SearchScope
     ) async -> Result<[Artist], Error> {
-        return await withCheckedContinuation { continuation in
+        await withCheckedContinuation { continuation in
             switch scope {
             case .album:
                 repository.searchMusicVideos(album: term) { continuation.resume(returning: $0) }
@@ -121,9 +121,9 @@ private extension HomeViewModel {
 extension SearchRepository.SearchScope {
     var title: String {
         switch self {
-        case .artist: return "Artist"
-        case .song: return "Song"
-        case .album: return "Album"
+        case .artist: "Artist"
+        case .song: "Song"
+        case .album: "Album"
         }
     }
 }

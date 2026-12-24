@@ -1,6 +1,6 @@
-@testable import ABA_Music
 import AVFoundation
 import XCTest
+@testable import ABA_Music
 
 class TrackPlayerViewModelTests: XCTestCase {
     var viewModel: TrackPlayerViewModelType!

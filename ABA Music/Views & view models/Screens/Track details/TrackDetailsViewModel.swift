@@ -24,30 +24,30 @@ class TrackDetailsViewModel {
 
 extension TrackDetailsViewModel: TrackDetailsViewModelType {
     var artistName: String {
-        return track.artist.name
+        track.artist.name
     }
 
     var artworkUrl: URL? {
-        return URL(string: track.artworkUrl100)
+        URL(string: track.artworkUrl100)
     }
 
     var previewUrl: URL? {
-        return URL(string: track.previewUrl)
+        URL(string: track.previewUrl)
     }
 
     var releaseDate: String? {
-        return DateFormatter(format: Constant.dateFormat).string(from: Date(timeIntervalSince1970: track.releaseDate))
+        DateFormatter(format: Constant.dateFormat).string(from: Date(timeIntervalSince1970: track.releaseDate))
     }
 
     var trackCountry: String {
-        return track.country
+        track.country
     }
 
     var trackGenre: String {
-        return track.primaryGenreName
+        track.primaryGenreName
     }
 
     var trackName: String {
-        return track.name
+        track.name
     }
 }

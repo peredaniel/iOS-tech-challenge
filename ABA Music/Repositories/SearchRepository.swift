@@ -30,11 +30,11 @@ extension SearchRepository: SearchRepositoryType {
             attribute: SearchScope.album.rawValue,
             limit: SearchParameters.limit
         ) { [weak self] response in
-            guard let self = self else { return }
+            guard let self else { return }
             switch response {
-            case .success(let searchResult):
-                completion(.success(self.parseSearchResults(searchResult.results)))
-            case .failure(let error):
+            case let .success(searchResult):
+                completion(.success(parseSearchResults(searchResult.results)))
+            case let .failure(error):
                 completion(.failure(error))
             }
         }
@@ -51,11 +51,11 @@ extension SearchRepository: SearchRepositoryType {
             attribute: SearchScope.artist.rawValue,
             limit: SearchParameters.limit
         ) { [weak self] response in
-            guard let self = self else { return }
+            guard let self else { return }
             switch response {
-            case .success(let searchResult):
-                completion(.success(self.parseSearchResults(searchResult.results)))
-            case .failure(let error):
+            case let .success(searchResult):
+                completion(.success(parseSearchResults(searchResult.results)))
+            case let .failure(error):
                 completion(.failure(error))
             }
         }
@@ -72,11 +72,11 @@ extension SearchRepository: SearchRepositoryType {
             attribute: SearchScope.song.rawValue,
             limit: SearchParameters.limit
         ) { [weak self] response in
-            guard let self = self else { return }
+            guard let self else { return }
             switch response {
-            case .success(let searchResult):
-                completion(.success(self.parseSearchResults(searchResult.results)))
-            case .failure(let error):
+            case let .success(searchResult):
+                completion(.success(parseSearchResults(searchResult.results)))
+            case let .failure(error):
                 completion(.failure(error))
             }
         }

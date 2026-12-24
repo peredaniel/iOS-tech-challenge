@@ -25,7 +25,7 @@ struct TrackPlayerView: UIViewControllerRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        return Coordinator()
+        Coordinator()
     }
 
     final class Coordinator {

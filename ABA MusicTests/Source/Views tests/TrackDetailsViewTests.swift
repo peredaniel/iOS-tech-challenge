@@ -1,6 +1,6 @@
-@testable import ABA_Music
 import SwiftUI
 import XCTest
+@testable import ABA_Music
 
 @MainActor
 final class TrackDetailsViewTests: XCTestCase {
