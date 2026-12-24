@@ -2,37 +2,36 @@ import XCTest
 @testable import ABA_Music
 
 final class SearchServiceTests: XCTestCase {
-    private let baseUrl = "https://itunes.example.com"
+    private static let baseUrl = "https://itunes.example.com"
     private var service: SearchService!
 
     override func setUp() {
         super.setUp()
-        service = SearchService(baseUrl: baseUrl, session: MockURLProtocol.session())
+        MockURLProtocol.reset()
+        service = SearchService(baseUrl: Self.baseUrl, session: MockURLProtocol.session())
     }
 
     override func tearDown() {
-        MockURLProtocol.requestHandler = nil
+        MockURLProtocol.reset()
         service = nil
         super.tearDown()
     }
 
     func testSearchRequestsTheSearchEndpoint() async throws {
-        var requestedUrl: URL?
-        MockURLProtocol.requestHandler = { request in
-            requestedUrl = request.url
-            return try self.response(statusCode: 200, fixture: "Beatles_artistTerm")
-        }
+        MockURLProtocol.requestHandler = { _ in try Self.response(statusCode: 200, fixture: "Beatles_artistTerm") }
 
         _ = try await search("The Beatles")
 
         XCTAssertEqual(
-            requestedUrl?.absoluteString,
-            "\(baseUrl)/search?term=The+Beatles&media=musicVideo&entity=musicVideo&attribute=artistTerm&limit=200"
+            MockURLProtocol.requests.map(\.url?.absoluteString),
+            [
+                "\(Self.baseUrl)/search?term=The+Beatles&media=musicVideo&entity=musicVideo&attribute=artistTerm&limit=200",
+            ]
         )
     }
 
     func testSearchDecodesTheResponse() async throws {
-        MockURLProtocol.requestHandler = { _ in try self.response(statusCode: 200, fixture: "Beatles_artistTerm") }
+        MockURLProtocol.requestHandler = { _ in try Self.response(statusCode: 200, fixture: "Beatles_artistTerm") }
 
         let response = try await search("Beatles")
 
@@ -42,13 +41,13 @@ final class SearchServiceTests: XCTestCase {
     }
 
     func testSearchThrowsOnUnexpectedStatusCode() async {
-        MockURLProtocol.requestHandler = { _ in try self.response(statusCode: 400, body: Data("{}".utf8)) }
+        MockURLProtocol.requestHandler = { _ in try Self.response(statusCode: 400, body: Data("{}".utf8)) }
 
         await assertSearchThrows(SearchServiceError.unexpectedStatusCode(400))
     }
 
     func testSearchThrowsParsingErrorOnInvalidBody() async {
-        MockURLProtocol.requestHandler = { _ in try self.response(statusCode: 200, body: Data("not json".utf8)) }
+        MockURLProtocol.requestHandler = { _ in try Self.response(statusCode: 200, body: Data("not json".utf8)) }
 
         await assertSearchThrows(SearchServiceError.parsingError)
     }
@@ -68,20 +67,17 @@ final class SearchServiceTests: XCTestCase {
         service = SearchService(baseUrl: "http://host:port", session: MockURLProtocol.session())
 
         await assertSearchThrows(SearchServiceError.invalidURL)
+        XCTAssertTrue(MockURLProtocol.requests.isEmpty, "No request should be sent")
     }
 }
 
 private extension SearchServiceTests {
-    func search(_ term: String) async throws -> SearchResponse {
-        try await service.search(term, media: "musicVideo", entity: "musicVideo", attribute: "artistTerm", limit: 200)
-    }
-
-    func response(statusCode: Int, fixture: String) throws -> (HTTPURLResponse, Data) {
+    static func response(statusCode: Int, fixture: String) throws -> (HTTPURLResponse, Data) {
         let url = try XCTUnwrap(Bundle(for: MockSearchService.self).url(forResource: fixture, withExtension: "json"))
         return try response(statusCode: statusCode, body: Data(contentsOf: url))
     }
 
-    func response(statusCode: Int, body: Data) throws -> (HTTPURLResponse, Data) {
+    static func response(statusCode: Int, body: Data) throws -> (HTTPURLResponse, Data) {
         let response = try XCTUnwrap(
             HTTPURLResponse(
                 url: XCTUnwrap(URL(string: baseUrl)),
@@ -91,6 +87,10 @@ private extension SearchServiceTests {
             )
         )
         return (response, body)
+    }
+
+    func search(_ term: String) async throws -> SearchResponse {
+        try await service.search(term, media: "musicVideo", entity: "musicVideo", attribute: "artistTerm", limit: 200)
     }
 
     func assertSearchThrows(

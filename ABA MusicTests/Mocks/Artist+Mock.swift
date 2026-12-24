@@ -3,7 +3,7 @@ import Foundation
 
 extension Artist {
     static func generateArtist(index: Int) -> Artist {
-        let artist = Artist(
+        var artist = Artist(
             identifier: index,
             name: "Mock artist number \(index + 1)",
             tracks: []

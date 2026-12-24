@@ -1,6 +1,6 @@
 import Foundation
 
-struct HttpStubInfo {
+struct HttpStubInfo: Sendable {
     /// The endpoint to the API that is mocked. Only the endpoint is necessary.
     let endpoint: String
 

@@ -1,5 +1,7 @@
 import XCTest
 
+/// XCUITest's API is isolated to the main actor, so the UI tests are too.
+@MainActor
 class BaseUITestCase: XCTestCase {
     let mockServer = MockServer()
     let application = XCUIApplication()
@@ -7,8 +9,8 @@ class BaseUITestCase: XCTestCase {
         ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == nil
     }
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         mockServer.setUp()
         continueAfterFailure = false
         launchApp()
@@ -26,11 +28,11 @@ class BaseUITestCase: XCTestCase {
         application.activate()
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         print(XCUIApplication.debugDescription())
         mockServer.tearDown()
         application.terminate()
-        super.tearDown()
+        try await super.tearDown()
     }
 }
 
