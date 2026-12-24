@@ -1,22 +1,22 @@
 import Foundation
 @testable import ABA_Music
 
+/// Serves the JSON files in `Resources/` named `<term>_<attribute>.json`, and fails with
+/// `SearchServiceError.parsingError` when there's none for the term.
 class MockSearchService: SearchServiceType {
     func search(
         _ term: String,
         media _: String = "",
         entity _: String = "",
         attribute: String = "",
-        limit _: Int = 0,
-        completion: @escaping (Result<SearchResponse, Error>) -> Void
-    ) {
+        limit _: Int = 0
+    ) async throws -> SearchResponse {
         guard let data = loadFromBundle("\(term)_\(attribute)"),
               let response = try? JSONDecoder().decode(SearchResponse.self, from: data)
         else {
-            completion(.failure(SearchServiceError.parsingError))
-            return
+            throw SearchServiceError.parsingError
         }
-        completion(.success(response))
+        return response
     }
 }
 
@@ -26,12 +26,9 @@ private extension MockSearchService {
         if file.starts(with: "_") {
             file = "EmptyResponse" + fileName
         }
-        guard let url = Bundle(for: MockSearchService.self).url(forResource: file, withExtension: "json"),
-              let data = try? Data(contentsOf: url)
-        else {
-            print("Could not read JSON file!")
+        guard let url = Bundle(for: MockSearchService.self).url(forResource: file, withExtension: "json") else {
             return nil
         }
-        return data
+        return try? Data(contentsOf: url)
     }
 }

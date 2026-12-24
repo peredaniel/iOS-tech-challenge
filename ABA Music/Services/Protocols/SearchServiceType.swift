@@ -1,10 +1,9 @@
 protocol SearchServiceType {
     func search(
-        _: String,
+        _ term: String,
         media: String,
         entity: String,
         attribute: String,
-        limit: Int,
-        completion: @escaping (Result<SearchResponse, Error>) -> Void
-    )
+        limit: Int
+    ) async throws -> SearchResponse
 }

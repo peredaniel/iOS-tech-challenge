@@ -86,34 +86,29 @@ private extension HomeViewModel {
         }
 
         isLoading = true
-        let result = await search(term, in: searchScope)
-        // A newer search replaced this one while it was in flight.
-        guard !Task.isCancelled else { return }
-        isLoading = false
-
-        switch result {
-        case let .success(artists):
+        do {
+            let artists = try await search(term, in: searchScope)
+            // A newer search replaced this one while it was in flight.
+            guard !Task.isCancelled else { return }
             self.artists = artists.sorted()
             lastSearchedTerm = term
-        case let .failure(error):
+        } catch {
+            // Cancelling the task also cancels its request: that isn't an error to show.
+            guard !Task.isCancelled else { return }
             logger.error("Search for '\(term, privacy: .private)' failed: \(error.localizedDescription)")
             isShowingError = true
         }
+        isLoading = false
     }
 
-    func search(
-        _ term: String,
-        in scope: SearchRepository.SearchScope
-    ) async -> Result<[Artist], Error> {
-        await withCheckedContinuation { continuation in
-            switch scope {
-            case .album:
-                repository.searchMusicVideos(album: term) { continuation.resume(returning: $0) }
-            case .artist:
-                repository.searchMusicVideos(artist: term) { continuation.resume(returning: $0) }
-            case .song:
-                repository.searchMusicVideos(song: term) { continuation.resume(returning: $0) }
-            }
+    func search(_ term: String, in scope: SearchRepository.SearchScope) async throws -> [Artist] {
+        switch scope {
+        case .album:
+            try await repository.searchMusicVideos(album: term)
+        case .artist:
+            try await repository.searchMusicVideos(artist: term)
+        case .song:
+            try await repository.searchMusicVideos(song: term)
         }
     }
 }

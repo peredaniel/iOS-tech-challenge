@@ -19,71 +19,31 @@ class SearchRepository {
 }
 
 extension SearchRepository: SearchRepositoryType {
-    func searchMusicVideos(
-        album: String,
-        completion: @escaping (Result<[Artist], Error>) -> Void
-    ) {
-        service.search(
-            album,
-            media: SearchParameters.media,
-            entity: SearchParameters.entity,
-            attribute: SearchScope.album.rawValue,
-            limit: SearchParameters.limit
-        ) { [weak self] response in
-            guard let self else { return }
-            switch response {
-            case let .success(searchResult):
-                completion(.success(parseSearchResults(searchResult.results)))
-            case let .failure(error):
-                completion(.failure(error))
-            }
-        }
+    func searchMusicVideos(album: String) async throws -> [Artist] {
+        try await searchMusicVideos(album, in: .album)
     }
 
-    func searchMusicVideos(
-        artist: String,
-        completion: @escaping (Result<[Artist], Error>) -> Void
-    ) {
-        service.search(
-            artist,
-            media: SearchParameters.media,
-            entity: SearchParameters.entity,
-            attribute: SearchScope.artist.rawValue,
-            limit: SearchParameters.limit
-        ) { [weak self] response in
-            guard let self else { return }
-            switch response {
-            case let .success(searchResult):
-                completion(.success(parseSearchResults(searchResult.results)))
-            case let .failure(error):
-                completion(.failure(error))
-            }
-        }
+    func searchMusicVideos(artist: String) async throws -> [Artist] {
+        try await searchMusicVideos(artist, in: .artist)
     }
 
-    func searchMusicVideos(
-        song: String,
-        completion: @escaping (Result<[Artist], Error>) -> Void
-    ) {
-        service.search(
-            song,
-            media: SearchParameters.media,
-            entity: SearchParameters.entity,
-            attribute: SearchScope.song.rawValue,
-            limit: SearchParameters.limit
-        ) { [weak self] response in
-            guard let self else { return }
-            switch response {
-            case let .success(searchResult):
-                completion(.success(parseSearchResults(searchResult.results)))
-            case let .failure(error):
-                completion(.failure(error))
-            }
-        }
+    func searchMusicVideos(song: String) async throws -> [Artist] {
+        try await searchMusicVideos(song, in: .song)
     }
 }
 
 private extension SearchRepository {
+    func searchMusicVideos(_ term: String, in scope: SearchScope) async throws -> [Artist] {
+        let response = try await service.search(
+            term,
+            media: SearchParameters.media,
+            entity: SearchParameters.entity,
+            attribute: scope.rawValue,
+            limit: SearchParameters.limit
+        )
+        return parseSearchResults(response.results)
+    }
+
     func parseSearchResults(_ results: [SearchResponse.Result]) -> [Artist] {
         var artists: [Artist] = []
         for result in results {

@@ -16,190 +16,120 @@ class SearchRepositoryTests: XCTestCase {
 
     // MARK: Search by artist
 
-    func testEmptyArtistStringReturnsEmptyResponse() {
-        let term = ""
+    func testEmptyArtistStringReturnsEmptyResponse() async throws {
+        let artists = try await repository.searchMusicVideos(artist: "")
 
-        repository.searchMusicVideos(artist: term) { result in
-            switch result {
-            case let .success(artists):
-                XCTAssertEqual(artists.count, 0)
-            case .failure:
-                // The result should not be an error! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            }
-        }
+        XCTAssertEqual(artists.count, 0)
     }
 
-    func testValidArtistStringReturnsResponse_SingleArtist() {
+    func testValidArtistStringReturnsResponse_SingleArtist() async throws {
         let term = "Beatles"
 
-        repository.searchMusicVideos(artist: term) { result in
-            switch result {
-            case let .success(artists):
-                XCTAssertEqual(artists.count, 1)
-                XCTAssertEqual(
-                    artists.map { $0.name.lowercased() }.filter { $0.contains(term.lowercased()) }.count,
-                    artists.count
-                )
-                XCTAssertEqual(artists.flatMap(\.tracks).count, 24)
-            case .failure:
-                // The result should not be an error! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            }
-        }
+        let artists = try await repository.searchMusicVideos(artist: term)
+
+        XCTAssertEqual(artists.count, 1)
+        XCTAssertEqual(
+            artists.map { $0.name.lowercased() }.filter { $0.contains(term.lowercased()) }.count,
+            artists.count
+        )
+        XCTAssertEqual(artists.flatMap(\.tracks).count, 24)
     }
 
-    func testValidArtistStringReturnsResponse_MultipleArtists() {
+    func testValidArtistStringReturnsResponse_MultipleArtists() async throws {
         let term = "Jackson"
 
-        repository.searchMusicVideos(artist: term) { result in
-            switch result {
-            case let .success(artists):
-                XCTAssertEqual(artists.count, 10)
-                XCTAssertEqual(
-                    artists.map { $0.name.lowercased() }.filter { $0.contains(term.lowercased()) }.count,
-                    artists.count
-                )
-                XCTAssertEqual(artists.flatMap(\.tracks).count, 110)
-            case .failure:
-                // The result should not be an error! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            }
-        }
+        let artists = try await repository.searchMusicVideos(artist: term)
+
+        XCTAssertEqual(artists.count, 10)
+        XCTAssertEqual(
+            artists.map { $0.name.lowercased() }.filter { $0.contains(term.lowercased()) }.count,
+            artists.count
+        )
+        XCTAssertEqual(artists.flatMap(\.tracks).count, 110)
     }
 
-    func testInvalidArtistStringReturnsError() {
-        let term = "Some non valid string"
-        repository.searchMusicVideos(artist: term) { result in
-            switch result {
-            case .success:
-                // The result should not be a succes! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            case let .failure(error):
-                XCTAssertEqual(error as? SearchServiceError, SearchServiceError.parsingError)
-            }
+    func testInvalidArtistStringReturnsError() async {
+        await assertThrowsParsingError {
+            try await self.repository.searchMusicVideos(artist: "Some non valid string")
         }
     }
 
     // MARK: Search by album
 
-    func testEmptyAlbumStringReturnsEmptyResponse() {
-        let term = ""
+    func testEmptyAlbumStringReturnsEmptyResponse() async throws {
+        let artists = try await repository.searchMusicVideos(album: "")
 
-        repository.searchMusicVideos(album: term) { result in
-            switch result {
-            case let .success(artists):
-                XCTAssertEqual(artists.count, 0)
-            case .failure:
-                // The result should not be an error! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            }
-        }
+        XCTAssertEqual(artists.count, 0)
     }
 
-    func testValidAlbumStringReturnsResponse_SingleArtist() {
-        let term = "Rebirth"
+    func testValidAlbumStringReturnsResponse_SingleArtist() async throws {
+        let artists = try await repository.searchMusicVideos(album: "Rebirth")
 
-        repository.searchMusicVideos(album: term) { result in
-            switch result {
-            case let .success(artists):
-                XCTAssertEqual(artists.count, 1)
-                XCTAssertEqual(artists.flatMap(\.tracks).count, 1)
-            case .failure:
-                // The result should not be an error! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            }
-        }
+        XCTAssertEqual(artists.count, 1)
+        XCTAssertEqual(artists.flatMap(\.tracks).count, 1)
     }
 
-    func testValidAlbumStringReturnsResponse_MultipleArtists() {
-        let term = "Jackson"
+    func testValidAlbumStringReturnsResponse_MultipleArtists() async throws {
+        let artists = try await repository.searchMusicVideos(album: "Jackson")
 
-        repository.searchMusicVideos(album: term) { result in
-            switch result {
-            case let .success(artists):
-                XCTAssertEqual(artists.count, 4)
-                XCTAssertEqual(artists.flatMap(\.tracks).count, 44)
-            case .failure:
-                // The result should not be an error! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            }
-        }
+        XCTAssertEqual(artists.count, 4)
+        XCTAssertEqual(artists.flatMap(\.tracks).count, 44)
     }
 
-    func testInvalidAlbumStringReturnsError() {
-        let term = "Some non valid string"
-        repository.searchMusicVideos(album: term) { result in
-            switch result {
-            case .success:
-                // The result should not be a succes! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            case let .failure(error):
-                XCTAssertEqual(error as? SearchServiceError, SearchServiceError.parsingError)
-            }
+    func testInvalidAlbumStringReturnsError() async {
+        await assertThrowsParsingError {
+            try await self.repository.searchMusicVideos(album: "Some non valid string")
         }
     }
 
     // MARK: Search by song
 
-    func testEmptySongStringReturnsEmptyResponse() {
-        let term = ""
+    func testEmptySongStringReturnsEmptyResponse() async throws {
+        let artists = try await repository.searchMusicVideos(song: "")
 
-        repository.searchMusicVideos(song: term) { result in
-            switch result {
-            case let .success(artists):
-                XCTAssertEqual(artists.count, 0)
-            case .failure:
-                // The result should not be an error! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            }
-        }
+        XCTAssertEqual(artists.count, 0)
     }
 
-    func testValidSongStringReturnsResponse_SingleArtist() {
+    func testValidSongStringReturnsResponse_SingleArtist() async throws {
         let term = "Lady Madonna"
 
-        repository.searchMusicVideos(song: term) { result in
-            switch result {
-            case let .success(artists):
-                let tracks = artists.flatMap(\.tracks)
-                XCTAssertEqual(artists.count, 1)
-                XCTAssertEqual(tracks.map(\.name).filter { $0.contains(term) }.count, tracks.count)
-                XCTAssertEqual(tracks.count, 1)
-            case .failure:
-                // The result should not be an error! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            }
-        }
+        let artists = try await repository.searchMusicVideos(song: term)
+
+        let tracks = artists.flatMap(\.tracks)
+        XCTAssertEqual(artists.count, 1)
+        XCTAssertEqual(tracks.map(\.name).filter { $0.contains(term) }.count, tracks.count)
+        XCTAssertEqual(tracks.count, 1)
     }
 
-    func testValidSongStringReturnsResponse_MultipleArtists() {
+    func testValidSongStringReturnsResponse_MultipleArtists() async throws {
         let term = "Jackson"
 
-        repository.searchMusicVideos(song: term) { result in
-            switch result {
-            case let .success(artists):
-                let tracks = artists.flatMap(\.tracks)
-                XCTAssertEqual(artists.count, 15)
-                XCTAssertEqual(tracks.map(\.name).filter { $0.contains(term) }.count, tracks.count)
-                XCTAssertEqual(tracks.count, 24)
-            case .failure:
-                // The result should not be an error! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            }
-        }
+        let artists = try await repository.searchMusicVideos(song: term)
+
+        let tracks = artists.flatMap(\.tracks)
+        XCTAssertEqual(artists.count, 15)
+        XCTAssertEqual(tracks.map(\.name).filter { $0.contains(term) }.count, tracks.count)
+        XCTAssertEqual(tracks.count, 24)
     }
 
-    func testInvalidSongStringReturnsError() {
-        let term = "Some non valid string"
-        repository.searchMusicVideos(song: term) { result in
-            switch result {
-            case .success:
-                // The result should not be a succes! If so, fail the test and fix it.
-                XCTAssertTrue(false)
-            case let .failure(error):
-                XCTAssertEqual(error as? SearchServiceError, SearchServiceError.parsingError)
-            }
+    func testInvalidSongStringReturnsError() async {
+        await assertThrowsParsingError {
+            try await self.repository.searchMusicVideos(song: "Some non valid string")
+        }
+    }
+}
+
+private extension SearchRepositoryTests {
+    func assertThrowsParsingError(
+        _ search: () async throws -> [Artist],
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async {
+        do {
+            let artists = try await search()
+            XCTFail("Expected a parsing error, got \(artists.count) artists", file: file, line: line)
+        } catch {
+            XCTAssertEqual(error as? SearchServiceError, .parsingError, file: file, line: line)
         }
     }
 }
