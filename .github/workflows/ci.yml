@@ -12,20 +12,34 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The newest Xcode on the runner image that has iOS simulators installed.
-  XCODE_VERSION: "27.2"
+  # Snapshot reference images are recorded on this iOS version, and rendering
+  # differs between minor versions, so CI must test on the same one.
+  XCODE_VERSION: "27.3"
+  IOS_VERSION: "27.3"
   DEVICE: iPhone 18 Pro
+  DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro
 
 jobs:
   test:
     name: Build and test
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
       - name: Select Xcode
         run: sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app"
+
+      - name: Install the iOS simulator
+        # The runner image may not ship the simulator runtime for the selected Xcode.
+        run: |
+          if ! xcrun simctl list runtimes | grep -q "^iOS ${IOS_VERSION} "; then
+            xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION"
+          fi
+          if ! xcrun simctl list devices "iOS ${IOS_VERSION}" | grep -q "    ${DEVICE} ("; then
+            xcrun simctl create "$DEVICE" "$DEVICE_TYPE" "com.apple.CoreSimulator.SimRuntime.iOS-${IOS_VERSION//./-}"
+          fi
+          xcrun simctl list devices "iOS ${IOS_VERSION}"
 
       - uses: ruby/setup-ruby@v1
         with:
@@ -38,10 +52,10 @@ jobs:
           key: spm-${{ hashFiles('ABA Music.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
 
       - name: Build
-        run: bundle exec fastlane compile_app device:"$DEVICE" ios_version:"$XCODE_VERSION"
+        run: bundle exec fastlane compile_app device:"$DEVICE" ios_version:"$IOS_VERSION"
 
       - name: Run all tests
-        run: bundle exec fastlane full_test device:"$DEVICE" ios_version:"$XCODE_VERSION"
+        run: bundle exec fastlane full_test device:"$DEVICE" ios_version:"$IOS_VERSION"
 
       - name: Upload test results
         if: failure()

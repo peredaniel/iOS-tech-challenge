@@ -63,7 +63,7 @@ bundle exec fastlane compile_app      # build-for-testing
 bundle exec fastlane full_test        # also unit_test, ui_test; results in fastlane/test_output/
 ```
 
-**CI** (`.github/workflows/ci.yml`) runs `compile_app` and then `full_test` on pull requests and pushes to `develop` and `master`. It runs on GitHub's `xcode-27` runner (free for public repos) with Xcode 27.2 and the iPhone 18 Pro iOS 27.2 simulator, because the runner has no iOS 27.3 simulator yet. The result bundle is uploaded as an artifact when it fails.
+**CI** (`.github/workflows/ci.yml`) runs `compile_app` and then `full_test` on pull requests and pushes to `develop` and `master`. It runs on GitHub's `xcode-27` runner (free for public repos, but runners are scarce: jobs are often cancelled with "not acquired by Runner" and just need a re-run). It uses Xcode 27.3 and the iPhone 18 Pro iOS 27.3 simulator, downloading the runtime when the image lacks it: snapshots must run on the iOS version they were recorded on (iOS 27.2 draws a scope label over the home screen that 27.3 doesn't). The result bundle is uploaded as an artifact when it fails.
 
 ## Gotchas
 
