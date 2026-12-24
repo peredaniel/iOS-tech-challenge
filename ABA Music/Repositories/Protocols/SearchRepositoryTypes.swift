@@ -1,5 +1,5 @@
 protocol SearchRepositoryType {
-    func searchMusicVideos(album: String, completion: @escaping (Result<[Artist], Error>) -> Void)
-    func searchMusicVideos(artist: String, completion: @escaping (Result<[Artist], Error>) -> Void)
-    func searchMusicVideos(song: String, completion: @escaping (Result<[Artist], Error>) -> Void)
+    func searchMusicVideos(album: String) async throws -> [Artist]
+    func searchMusicVideos(artist: String) async throws -> [Artist]
+    func searchMusicVideos(song: String) async throws -> [Artist]
 }

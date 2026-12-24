@@ -1,8 +1,9 @@
 import Foundation
 
-enum SearchServiceError: Swift.Error {
+enum SearchServiceError: Swift.Error, Equatable {
     case invalidURL
     case invalidQueryParameters
+    case unexpectedStatusCode(Int)
     case parsingError
 }
 
@@ -17,9 +18,11 @@ class SearchService {
 
     private let endpoint = "/search"
     private let baseUrl: String
+    private let session: URLSession
 
-    init(baseUrl: String) {
+    init(baseUrl: String, session: URLSession = .shared) {
         self.baseUrl = baseUrl
+        self.session = session
     }
 }
 
@@ -29,16 +32,32 @@ extension SearchService: SearchServiceType {
         media: String,
         entity: String,
         attribute: String,
-        limit: Int,
-        completion: @escaping (Result<SearchResponse, Error>) -> Void
-    ) {
+        limit: Int
+    ) async throws -> SearchResponse {
+        let url = try searchURL(term: term, media: media, entity: entity, attribute: attribute, limit: limit)
+
+        // Network errors (no connection, timeouts, cancellation) are thrown as they are.
+        let (data, response) = try await session.data(from: url)
+
+        if let httpResponse = response as? HTTPURLResponse, !(200..<300).contains(httpResponse.statusCode) {
+            throw SearchServiceError.unexpectedStatusCode(httpResponse.statusCode)
+        }
+
+        do {
+            return try JSONDecoder().decode(SearchResponse.self, from: data)
+        } catch {
+            throw SearchServiceError.parsingError
+        }
+    }
+}
+
+private extension SearchService {
+    func searchURL(term: String, media: String, entity: String, attribute: String, limit: Int) throws -> URL {
         guard var urlComponents = URLComponents(string: baseUrl) else {
-            completion(.failure(SearchServiceError.invalidURL))
-            return
+            throw SearchServiceError.invalidURL
         }
 
         urlComponents.path = endpoint
-
         urlComponents.queryItems = [
             URLQueryItem(
                 name: QueryItemKey.term.rawValue,
@@ -51,20 +70,8 @@ extension SearchService: SearchServiceType {
         ]
 
         guard let url = urlComponents.url else {
-            completion(.failure(SearchServiceError.invalidQueryParameters))
-            return
+            throw SearchServiceError.invalidQueryParameters
         }
-
-        URLSession.shared.dataTask(with: url) { data, _, error in
-            guard error == nil, let data else {
-                completion(.failure(error!))
-                return
-            }
-            if let result = try? JSONDecoder().decode(SearchResponse.self, from: data) {
-                completion(.success(result))
-            } else {
-                completion(.failure(SearchServiceError.parsingError))
-            }
-        }.resume()
+        return url
     }
 }

@@ -1,7 +1,7 @@
 import Foundation
 @testable import ABA_Music
 
-/// Answers synchronously: "error" fails, "nothing" returns no artists, and any other term
+/// Answers immediately: "error" fails, "nothing" returns no artists, and any other term
 /// returns 3 artists for albums, 5 for artists and 1 for songs.
 final class MockSearchRepository: SearchRepositoryType {
     enum Search: Equatable {
@@ -12,19 +12,19 @@ final class MockSearchRepository: SearchRepositoryType {
 
     private(set) var searches: [Search] = []
 
-    func searchMusicVideos(album: String, completion: @escaping (Result<[Artist], Error>) -> Void) {
+    func searchMusicVideos(album: String) async throws -> [Artist] {
         searches.append(.album(album))
-        completion(result(for: album, artistCount: 3))
+        return try result(for: album, artistCount: 3).get()
     }
 
-    func searchMusicVideos(artist: String, completion: @escaping (Result<[Artist], Error>) -> Void) {
+    func searchMusicVideos(artist: String) async throws -> [Artist] {
         searches.append(.artist(artist))
-        completion(result(for: artist, artistCount: 5))
+        return try result(for: artist, artistCount: 5).get()
     }
 
-    func searchMusicVideos(song: String, completion: @escaping (Result<[Artist], Error>) -> Void) {
+    func searchMusicVideos(song: String) async throws -> [Artist] {
         searches.append(.song(song))
-        completion(result(for: song, artistCount: 1))
+        return try result(for: song, artistCount: 1).get()
     }
 
     private func result(for term: String, artistCount: Int) -> Result<[Artist], Error> {
