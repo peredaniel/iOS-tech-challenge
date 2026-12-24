@@ -13,8 +13,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["Alan Jackson"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
 
@@ -106,8 +106,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.searchFields.firstMatch.typeText("\n")
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -143,8 +143,8 @@ class SearchUITests: BaseUITestCase {
         )
 
         application.searchFields.firstMatch.typeText("\n")
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -176,8 +176,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.searchFields.firstMatch.typeText("\n")
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -196,8 +196,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["Alan Jackson"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -224,8 +224,8 @@ class SearchUITests: BaseUITestCase {
         )
 
         application.staticTexts["3T"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -250,8 +250,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["3T"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -273,8 +273,8 @@ class SearchUITests: BaseUITestCase {
         mockServer.addMockedResponse(SearchStub.Artist.emptyResponse)
         application.searchFields.firstMatch.tap()
         application.searchFields.firstMatch.clearText()
-        XCTAssertFalse(
-            application.staticTexts["The Beatles"].waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.staticTexts["The Beatles"].waitForNonExistence(timeout: 5),
             "Results should disappear when clearing search field"
         )
 
@@ -285,8 +285,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["Alan Jackson"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -315,8 +315,8 @@ class SearchUITests: BaseUITestCase {
         mockServer.addMockedResponse(SearchStub.Album.emptyResponse)
         application.searchFields.firstMatch.tap()
         application.searchFields.firstMatch.clearText()
-        XCTAssertFalse(
-            application.staticTexts["3T"].waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.staticTexts["3T"].waitForNonExistence(timeout: 5),
             "Results should disappear when clearing search field"
         )
 
@@ -327,8 +327,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["DJ Spooky & Kronos Quartet"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -356,8 +356,8 @@ class SearchUITests: BaseUITestCase {
         mockServer.addMockedResponse(SearchStub.Song.emptyResponse)
         application.searchFields.firstMatch.tap()
         application.searchFields.firstMatch.clearText()
-        XCTAssertFalse(
-            application.staticTexts["Lady Madonna"].waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.staticTexts["Lady Madonna"].waitForNonExistence(timeout: 5),
             "Results should disappear when clearing search field"
         )
 
@@ -368,8 +368,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["3T"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -399,8 +399,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["3T"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -429,8 +429,8 @@ class SearchUITests: BaseUITestCase {
             "Loaded wrong results! Check the MockServer stubs!"
         )
         application.staticTexts["3T"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -467,8 +467,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["3T"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -505,8 +505,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["Alan Jackson"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -542,8 +542,8 @@ class SearchUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["Alan Jackson"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }
@@ -580,8 +580,8 @@ class SearchUITests: BaseUITestCase {
             "Loaded wrong results! Check the MockServer stubs!"
         )
         application.staticTexts["3T"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
     }

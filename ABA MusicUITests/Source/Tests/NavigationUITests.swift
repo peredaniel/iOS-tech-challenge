@@ -83,8 +83,8 @@ class NavigationUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["DJ Spooky & Kronos Quartet"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
 
@@ -161,8 +161,8 @@ class NavigationUITests: BaseUITestCase {
             "Failed to load search results"
         )
         application.staticTexts["The Beatles"].tap()
-        XCTAssertFalse(
-            application.keyboards.firstMatch.waitForExistence(timeout: 2),
+        XCTAssertTrue(
+            application.keyboards.firstMatch.waitForNonExistence(timeout: 5),
             "Keyboard was not dismissed when supposed to"
         )
 
