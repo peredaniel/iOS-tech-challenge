@@ -12,8 +12,10 @@ class BaseUITestCase: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
         mockServer.setUp()
-        continueAfterFailure = false
         launchApp()
+        // A failure in an async setUp or tearDown hangs XCTest when it can't continue after
+        // failures, so stop at the first failure only within the test itself.
+        continueAfterFailure = false
     }
 
     func launchApp() {
@@ -29,6 +31,7 @@ class BaseUITestCase: XCTestCase {
     }
 
     override func tearDown() async throws {
+        continueAfterFailure = true
         print(XCUIApplication.debugDescription())
         mockServer.tearDown()
         application.terminate()

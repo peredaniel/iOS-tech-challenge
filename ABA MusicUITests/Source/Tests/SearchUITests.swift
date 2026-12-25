@@ -96,7 +96,7 @@ class SearchUITests: BaseUITestCase {
         application.searchFields.firstMatch.typeText("Jackson")
         XCTAssertTrue(application.alerts.firstMatch.waitForExistence(timeout: 5), "Alert failed to display")
         application.alerts.buttons.firstMatch.tap()
-        XCTAssertFalse(application.alerts.firstMatch.waitForExistence(timeout: 1), "Alert failed to dismiss")
+        XCTAssertTrue(application.alerts.firstMatch.waitForNonExistence(timeout: 5), "Alert failed to dismiss")
 
         mockServer.addMockedResponse(SearchStub.Artist.jackson)
         application.searchFields.firstMatch.clearText()
@@ -129,7 +129,7 @@ class SearchUITests: BaseUITestCase {
         application.searchFields.firstMatch.typeText("Jackson")
         XCTAssertTrue(application.alerts.firstMatch.waitForExistence(timeout: 5), "Alert failed to display")
         application.alerts.buttons.firstMatch.tap()
-        XCTAssertFalse(application.alerts.firstMatch.waitForExistence(timeout: 1), "Alert failed to dismiss")
+        XCTAssertTrue(application.alerts.firstMatch.waitForNonExistence(timeout: 5), "Alert failed to dismiss")
 
         mockServer.addMockedResponse(SearchStub.Album.jackson)
         application.staticTexts["welcomeLabel"].tap()
@@ -166,7 +166,7 @@ class SearchUITests: BaseUITestCase {
         application.searchFields.firstMatch.typeText("Jackson")
         XCTAssertTrue(application.alerts.firstMatch.waitForExistence(timeout: 5), "Alert failed to display")
         application.alerts.buttons.firstMatch.tap()
-        XCTAssertFalse(application.alerts.firstMatch.waitForExistence(timeout: 1), "Alert failed to dismiss")
+        XCTAssertTrue(application.alerts.firstMatch.waitForNonExistence(timeout: 5), "Alert failed to dismiss")
 
         mockServer.addMockedResponse(SearchStub.Song.jackson)
         application.searchFields.firstMatch.clearText()
