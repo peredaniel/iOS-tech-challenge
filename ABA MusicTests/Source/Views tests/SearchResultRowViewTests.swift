@@ -2,11 +2,13 @@ import SwiftUI
 import XCTest
 @testable import ABA_Music
 
+@MainActor
 final class SearchResultRowViewTests: XCTestCase {
     /// Rows are rendered the way the home screen shows them: in a plain list inside a
     /// navigation stack, which their cards' navigation links need to render enabled.
     private func assertRowSnapshot(
         for artist: Artist,
+        style: UIUserInterfaceStyle = .light,
         testName: String = #function,
         line: UInt = #line
     ) {
@@ -17,7 +19,7 @@ final class SearchResultRowViewTests: XCTestCase {
             .listStyle(.plain)
             .toolbar(.hidden, for: .navigationBar)
         }
-        assertScreenSnapshot(of: view, testName: testName, line: line)
+        assertScreenSnapshot(of: view, style: style, testName: testName, line: line)
     }
 
     func testViewLoadsSuccessfully_NoTracks() {
@@ -30,5 +32,9 @@ final class SearchResultRowViewTests: XCTestCase {
 
     func testViewLoadsSuccessfully_MultipleTracks() {
         assertRowSnapshot(for: Artist.generateArtist(index: 5))
+    }
+
+    func testViewLoadsSuccessfully_MultipleTracks_DarkMode() {
+        assertRowSnapshot(for: Artist.generateArtist(index: 5), style: .dark)
     }
 }
