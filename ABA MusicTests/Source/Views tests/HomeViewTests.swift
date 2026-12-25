@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import ABA_Music
 
@@ -15,20 +16,35 @@ final class HomeViewTests: XCTestCase {
         return viewModel
     }
 
+    /// Home screens render in the key window, so that the search bar's glass shows.
+    private func assertHomeSnapshot(
+        searchingFor term: String? = nil,
+        style: UIUserInterfaceStyle = .light,
+        testName: String = #function,
+        line: UInt = #line
+    ) async {
+        let view = await HomeView(viewModel: makeViewModel(searchingFor: term))
+        assertScreenSnapshot(of: view, style: style, inKeyWindow: true, testName: testName, line: line)
+    }
+
     func testInitialState() async {
-        await assertScreenSnapshot(of: HomeView(viewModel: makeViewModel()))
+        await assertHomeSnapshot()
     }
 
     func testSearchByArtistMultipleResults() async {
-        await assertScreenSnapshot(of: HomeView(viewModel: makeViewModel(searchingFor: "Jackson")))
+        await assertHomeSnapshot(searchingFor: "Jackson")
+    }
+
+    func testSearchByArtistMultipleResults_DarkMode() async {
+        await assertHomeSnapshot(searchingFor: "Jackson", style: .dark)
     }
 
     func testSearchByArtistSingleResult() async {
-        await assertScreenSnapshot(of: HomeView(viewModel: makeViewModel(searchingFor: "Beatles")))
+        await assertHomeSnapshot(searchingFor: "Beatles")
     }
 
     func testSearchWithoutResults() async {
         // MockSearchService serves EmptyResponse_artistTerm.json for this term.
-        await assertScreenSnapshot(of: HomeView(viewModel: makeViewModel(searchingFor: "EmptyResponse")))
+        await assertHomeSnapshot(searchingFor: "EmptyResponse")
     }
 }
