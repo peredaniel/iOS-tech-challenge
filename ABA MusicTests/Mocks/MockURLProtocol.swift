@@ -1,15 +1,37 @@
 import Foundation
+import Synchronization
 
 /// Answers every request of a `URLSession` built with `MockURLProtocol.session()` through
-/// `requestHandler`, so services can be tested without a network.
+/// `requestHandler`, and records the requests, so services can be tested without a network.
 final class MockURLProtocol: URLProtocol {
+    typealias RequestHandler = @Sendable (URLRequest) throws -> (HTTPURLResponse, Data)
+
+    private struct State {
+        var requestHandler: RequestHandler?
+        var requests: [URLRequest] = []
+    }
+
+    private static let state = Mutex(State())
+
     /// Returns the response for a request, or throws to simulate a network error.
-    static var requestHandler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+    static var requestHandler: RequestHandler? {
+        get { state.withLock { $0.requestHandler } }
+        set { state.withLock { $0.requestHandler = newValue } }
+    }
+
+    /// The requests received since the last `reset()`, in order.
+    static var requests: [URLRequest] {
+        state.withLock { $0.requests }
+    }
 
     static func session() -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [MockURLProtocol.self]
         return URLSession(configuration: configuration)
+    }
+
+    static func reset() {
+        state.withLock { $0 = State() }
     }
 
     override class func canInit(with _: URLRequest) -> Bool {
@@ -21,7 +43,11 @@ final class MockURLProtocol: URLProtocol {
     }
 
     override func startLoading() {
-        guard let handler = MockURLProtocol.requestHandler else {
+        let handler = MockURLProtocol.state.withLock { state in
+            state.requests.append(request)
+            return state.requestHandler
+        }
+        guard let handler else {
             client?.urlProtocol(self, didFailWithError: URLError(.unknown))
             return
         }

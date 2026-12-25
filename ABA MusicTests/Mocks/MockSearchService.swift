@@ -3,7 +3,7 @@ import Foundation
 
 /// Serves the JSON files in `Resources/` named `<term>_<attribute>.json`, and fails with
 /// `SearchServiceError.parsingError` when there's none for the term.
-class MockSearchService: SearchServiceType {
+final class MockSearchService: SearchServiceType {
     func search(
         _ term: String,
         media _: String = "",

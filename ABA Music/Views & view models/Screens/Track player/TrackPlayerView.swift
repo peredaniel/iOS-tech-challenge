@@ -5,7 +5,7 @@ import SwiftUI
 /// controls, while the video preview must autoplay without them.
 struct TrackPlayerView: UIViewControllerRepresentable {
     let viewModel: TrackPlayerViewModelType
-    let onPlaybackStarted: () -> Void
+    let onPlaybackStarted: @MainActor () -> Void
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let player = AVPlayer(playerItem: viewModel.playerItem)
@@ -31,10 +31,11 @@ struct TrackPlayerView: UIViewControllerRepresentable {
     final class Coordinator {
         private var observation: NSKeyValueObservation?
 
-        func observe(_ player: AVPlayer, onPlaybackStarted: @escaping () -> Void) {
+        func observe(_ player: AVPlayer, onPlaybackStarted: @escaping @MainActor () -> Void) {
             observation = player.observe(\.timeControlStatus, options: [.initial, .new]) { player, _ in
                 guard player.timeControlStatus == .playing else { return }
-                DispatchQueue.main.async(execute: onPlaybackStarted)
+                // KVO calls this on the thread that changed the status.
+                Task { @MainActor in onPlaybackStarted() }
             }
         }
 

@@ -2,7 +2,7 @@
 # Check: swiftformat --lint .    Fix: swiftformat .
 
 --minversion 0.64
---swiftversion 5.10
+--swiftversion 6.0
 
 # Files
 --exclude fastlane,**/__Snapshots__,DerivedData,.build

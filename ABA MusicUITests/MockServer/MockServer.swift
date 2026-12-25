@@ -2,7 +2,7 @@ import Foundation
 import os.log
 import Swifter
 
-public enum HttpMethod {
+public enum HttpMethod: Sendable {
     case post
     case get
     case patch

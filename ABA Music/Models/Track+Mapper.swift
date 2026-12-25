@@ -1,7 +1,7 @@
 import Foundation
 
 extension Track {
-    convenience init(searchResult: SearchResponse.Result) {
+    init(searchResult: SearchResponse.Result) {
         let releaseDate = DateFormatter(format: SearchResponse.Constant.dateFormat).date(from: searchResult.releaseDate)
         self.init(
             identifier: searchResult.trackId,

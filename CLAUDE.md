@@ -19,9 +19,9 @@ The code dates from 2019 and is being modernized one branch at a time. Done so f
 8. ✅ `tooling/coverage-reports`: CI uploads coverage to Coveralls (LCOV built from the result bundle; Slather removed).
 9. ✅ `refactor/code-style`: SwiftFormat config, lint build phase in Xcode, lint step in CI.
 10. ✅ `refactor/async-await`: service and repository layers are `async throws`; `SearchService` has its own tests.
+11. ✅ `refactor/swift-concurrency`: Swift 6 language mode; models, service and repository are `Sendable`.
 
 Still to do, in order:
-11. `refactor/swift-concurrency`: Sendable models, Swift 6 language mode.
 12. `testing/snapshot-tests`: re-record snapshots, fix UI tests.
 13. `documentation/readme`: update the README.
 
@@ -29,7 +29,7 @@ Update this section as branches are merged.
 
 ## Stack (as of this branch)
 
-- Swift 5 language mode, SwiftUI with the `App` lifecycle, iOS 18.0 minimum. Only `LaunchScreen.storyboard` remains.
+- Swift 6 language mode (complete concurrency checking, data races are compile errors), SwiftUI with the `App` lifecycle, iOS 18.0 minimum. Only `LaunchScreen.storyboard` remains.
 - No third-party dependencies in the app. Test dependencies come from Swift Package Manager, pinned in `ABA Music.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`:
   - Unit tests: SnapshotTesting 1.19 (`pointfreeco/swift-snapshot-testing`).
   - UI tests: Swifter 1.5 (`httpswift/swifter`, local HTTP mock server).
@@ -43,6 +43,7 @@ Update this section as branches are merged.
 
 MVVM with Android Clean Architecture-style service and repository layers:
 - `ABA Music/Services/`: `SearchService` (`SearchServiceType`) builds the iTunes `/search` request, fetches it with an injected `URLSession` (`session.data(from:)`) and decodes `SearchResponse`. It throws `SearchServiceError` (`invalidURL`, `invalidQueryParameters`, `unexpectedStatusCode`, `parsingError`) and passes network errors through.
+- Concurrency: `Artist`, `Track` and `SearchResponse` are `Sendable` structs (equal by identifier). `SearchService` and `SearchRepository` are `final` and `Sendable`, with only immutable state, and `SearchServiceType`/`SearchRepositoryType` require `Sendable`, so the main-actor view model can await them. Everything UI-facing is `@MainActor`.
 - `ABA Music/Repositories/`: `SearchRepository` (`SearchRepositoryType`) exposes `async throws` use cases (`searchMusicVideos(artist:|song:|album:)`) and maps `SearchResponse` → domain models `Artist`/`Track` (`Models/*+Mapper.swift`).
 - `ABA Music/Views & view models/Screens/`: `HomeView` + `HomeViewModel` (`@Observable`, `@MainActor`), `TrackDetailsView` + `TrackDetailsViewModel`, and `TrackPlayerView` (wraps `AVPlayerViewController`: SwiftUI's `VideoPlayer` always shows controls).
 - `ABA Music/Views & view models/Components/`: `SearchResultRowView`/`SearchResultRowModel` (an artist and its rail of tracks), `SearchResultCardView`/`SearchResultCardModel` (a track), `ArtworkImage` (`AsyncImage` + placeholder).
@@ -72,7 +73,8 @@ bundle exec fastlane coverage_report  # LCOV from the latest full_test result bu
 - **UI tests** launch the app with env var `RUNNING_UI_TESTS=1`, which switches to `AppConfiguration_uiTests.json` (`http://localhost:8080/`). `MockServer` (built on Swifter, in `ABA MusicUITests/MockServer/`) serves the stubs from `ABA MusicUITests/Source/Server responses/`. `Info.plist` has an ATS exception for `localhost`.
 - UI tests find elements by the search field placeholder `"Type in to search..."`, the scope segments `Artist`/`Song`/`Album`, artist names (static texts), track cards (buttons labelled with the track name), details texts (`"Country: USA"`, `"Genre: Rock"`) and the accessibility identifiers `emptyResponseLabel` and `welcomeLabel`. Keep these stable across UI changes.
 - SwiftUI `List` shows up in UI tests as `collectionViews`, not `tables`. To check that an element was scrolled away, use `isOnScreen` (`BaseUITestCase.swift`): `isHittable` fails on off-screen elements.
-- `SearchServiceTests` stub the network with `MockURLProtocol` (`ABA MusicTests/Mocks/`): pass `MockURLProtocol.session()` to `SearchService` and set `requestHandler`. Repository and view model tests use `MockSearchService` (JSON files in `ABA MusicTests/Resources/`) and `MockSearchRepository` instead.
+- XCUITest's API is isolated to the main actor in the iOS 27 SDK: `BaseUITestCase` is `@MainActor` and overrides the `async` `setUp`/`tearDown` (XCTest's synchronous ones are nonisolated, and a `@MainActor` override of them doesn't compile). A failure in an `async` `setUp`/`tearDown` while `continueAfterFailure` is `false` hangs XCTest until the CI job times out, so `BaseUITestCase` only turns it off at the end of `setUp` and back on at the start of `tearDown`. Do the same in new test cases that touch main-actor APIs.
+- `SearchServiceTests` stub the network with `MockURLProtocol` (`ABA MusicTests/Mocks/`): pass `MockURLProtocol.session()` to `SearchService`, set `requestHandler` (a `@Sendable` closure, so use static helpers rather than capturing the test case) and check `requests`. Its state and `MockSearchRepository`'s recorded searches are guarded by a `Mutex` (Synchronization). Repository and view model tests use `MockSearchService` (JSON files in `ABA MusicTests/Resources/`) and `MockSearchRepository` instead.
 - **Snapshot tests** host SwiftUI views through `assertScreenSnapshot`/`assertComponentSnapshot` (`ABA MusicTests/Mocks/SnapshotHelpers.swift`), recorded on iPhone 18 Pro (iOS 27.3). Reference images are in `ABA MusicTests/Source/Views tests/__Snapshots__/`. To re-record, delete the images and run the tests twice. Snapshots don't render the search bar's scope bar or materials.
 - The `Info.plist` files and the snapshot reference images are excluded from their targets by the `membership-exceptions` in `project.xcproj`. Xcode ignores folder paths there, so each image is listed by itself: add new ones to the `ABA MusicTests` exclusions, or they get copied into the test bundle (harmless, but untidy).
 - `ENABLE_USER_SCRIPT_SANDBOXING` is `NO`: a sandboxed script can't read the subfolders of a synchronized folder, which the SwiftFormat phase needs. Keep that in mind before adding other script phases.
