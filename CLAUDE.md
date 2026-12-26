@@ -8,7 +8,7 @@ Guidance for working in this repository. See `README.md` for the rationale behin
 
 ## Current status (December 2026)
 
-The code dates from 2019 and is being modernized one branch at a time. Done so far:
+The code dates from 2019 and was modernized one branch at a time:
 1. ✅ `documentation/claude-md`: this file.
 2. ✅ `tooling/xcode-upgrade`: builds on Xcode 27.3, iOS 18 minimum, bundle ID `com.prieto-martinez.tech-challenge`, UIScene lifecycle (iOS 27 crashes without it).
 3. ✅ `refactor/swiftui-migration`: UIKit/storyboards/XIBs → SwiftUI; DataSourceController and AlamofireImage dropped (`AsyncImage`).
@@ -23,12 +23,11 @@ The code dates from 2019 and is being modernized one branch at a time. Done so f
 12. ✅ `testing/snapshot-tests`: snapshots re-recorded on an iPhone 18 Pro canvas, with the search bar's glass, dark mode and landscape details (the UI tests were already fixed in steps 10–11).
 13. ✅ `documentation/readme`: the README describes the current app and tooling, keeps the 2019 rationale, and lists the modernization PRs.
 14. ✅ `refactor/project-rename`: the app is now *Sing Along!* (`CFBundleDisplayName`, home title, launch screen), and the project, targets, folders, schemes and module are `SingAlong`, instead of "ABA Music", the name of the company that set the challenge. The repo keeps its name, `iOS-tech-challenge`.
+15. ✅ Release: `develop` → `master` (PR #34).
 
-Still to do: the release PR, `develop` → `master`.
+The modernization is complete. New work follows the same branching and PR rules (see Conventions).
 
-Update this section as branches are merged.
-
-## Stack (as of this branch)
+## Stack
 
 - Swift 6 language mode (complete concurrency checking, data races are compile errors), SwiftUI with the `App` lifecycle, iOS 18.0 minimum. Only `LaunchScreen.storyboard` remains.
 - No third-party dependencies in the app. Test dependencies come from Swift Package Manager, pinned in `SingAlong.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`:
