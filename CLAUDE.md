@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for working in this repository. See `README.md` for the full rationale behind the original design decisions.
+Guidance for working in this repository. See `README.md` for the rationale behind the design decisions, the 2019 ones included.
 
 ## Project
 
@@ -22,8 +22,9 @@ The code dates from 2019 and is being modernized one branch at a time. Done so f
 11. ✅ `refactor/swift-concurrency`: Swift 6 language mode; models, service and repository are `Sendable`.
 12. ✅ `testing/snapshot-tests`: snapshots re-recorded on an iPhone 18 Pro canvas, with the search bar's glass, dark mode and landscape details (the UI tests were already fixed in steps 10–11).
 
-Still to do, in order:
-13. `documentation/readme`: update the README.
+13. ✅ `documentation/readme`: the README describes the current app and tooling, keeps the 2019 rationale, and lists the modernization PRs.
+
+Still to do: the release PR, `develop` → `master`.
 
 Update this section as branches are merged.
 
