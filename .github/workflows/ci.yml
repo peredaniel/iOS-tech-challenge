@@ -55,7 +55,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/Library/Caches/org.swift.swiftpm
-          key: spm-${{ hashFiles('ABA Music.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          key: spm-${{ hashFiles('SingAlong.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
 
       - name: Build
         run: bundle exec fastlane compile_app device:"$DEVICE" ios_version:"$IOS_VERSION"
