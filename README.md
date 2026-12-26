@@ -7,7 +7,7 @@
 
 In this manuscript we explain and discuss the changes that have been implemented, along with some additional tools that have been added to the project or the repository.
 
-This challenge was originally solved in 2019, with UIKit, storyboards and CocoaPods. In December 2026 we brought it up to date: the app is now written in SwiftUI with Swift 6 and async/await, and its tooling runs on Xcode 27. The sections below describe the app as it is today, and keep the reasoning behind the original decisions where it still applies. The [Modernization](#modernization-2026) section lists every step of the update.
+This challenge was originally solved in 2019, with UIKit, storyboards and CocoaPods. In December 2026 we brought it up to date: the app is now written in SwiftUI with Swift 6 and async/await, and its tooling runs on Xcode 27. The app has a new name too: it is now called *Sing Along!*, instead of the name of the company that set the challenge. The sections below describe the app as it is today, and keep the reasoning behind the original decisions where it still applies. The [Modernization](#modernization-2026) section lists every step of the update.
 
 ## Table of contents
 
@@ -42,12 +42,12 @@ This challenge was originally solved in 2019, with UIKit, storyboards and CocoaP
 
 ## Getting started
 
-You need Xcode 27 or later: the project file uses the JSON5 format introduced in Xcode 27 (see [Project file](#project-file) below). Open `ABA Music.xcodeproj` and press `Run`. Xcode resolves the test dependencies through Swift Package Manager; the app itself has none.
+You need Xcode 27 or later: the project file uses the JSON5 format introduced in Xcode 27 (see [Project file](#project-file) below). Open `SingAlong.xcodeproj` and press `Run`. Xcode resolves the test dependencies through Swift Package Manager; the app itself has none.
 
 To run every test from the command line:
 
 ```sh
-xcodebuild -project "ABA Music.xcodeproj" -scheme "ABA Music" \
+xcodebuild -project "SingAlong.xcodeproj" -scheme "SingAlong" \
   -destination "platform=iOS Simulator,name=iPhone 18 Pro" test
 ```
 
@@ -124,7 +124,7 @@ In 2019 we used storyboards and XIB files, with segues in `Search.storyboard` to
 
 ### Dependency injection
 
-Dependency injection is performed at the view model layer. That is, any dependency necessary for a view model is injected during initialization: `ABAMusicApp` reads the configuration of the current environment (the base URL), builds the repository and injects it into `HomeViewModel`, and `HomeViewModel` creates the view model of the details screen. Swapping the configuration is how the UI tests point the app at a local mock server (see [UI tests](#ui-tests) below).
+Dependency injection is performed at the view model layer. That is, any dependency necessary for a view model is injected during initialization: `SingAlongApp` reads the configuration of the current environment (the base URL), builds the repository and injects it into `HomeViewModel`, and `HomeViewModel` creates the view model of the details screen. Swapping the configuration is how the UI tests point the app at a local mock server (see [UI tests](#ui-tests) below).
 
 ## Feature implementation
 
@@ -147,7 +147,7 @@ With these requirements in mind, we outlined the specifications for our task dev
 * Details screen must play the video music preview automatically and stop when it ends. No controls must be displayed in the player.
 * Details screen must enable rotation to landscape.
 
-These requirements lead to the original implementation and design, which we show in the following GIF (recorded in 2019, before the move to SwiftUI):
+These requirements lead to the original implementation and design, which we show in the following GIF (recorded in 2019, before the move to SwiftUI and the new name):
 
 <img src="Tour.gif" width="300">
 
@@ -183,7 +183,7 @@ The only view without snapshot tests is the `TrackPlayerView`, since it is a str
 
 Screens are drawn on an iPhone 18 Pro canvas, and the home screen is drawn in a real window so that the translucent material of the search bar shows. Rendering changes slightly between iOS versions, so the reference images only match on the simulator they were recorded on (iPhone 18 Pro, iOS 27.3), which the CI installs too.
 
-Snapshots can be found in `ABA MusicTests/Source/Views tests/__Snapshots__/`.
+Snapshots can be found in `SingAlongTests/Source/Views tests/__Snapshots__/`.
 
 ### UI tests
 
@@ -203,7 +203,7 @@ Of course, there are more scenarios to take into account, but most of them will 
 
 Using [Swifter](#swifter)'s `HttpServer` class as a basis we implemented a `MockServer` class which enables us to register JSON responses to a specific endpoint and get those responses when the app performs a "remote" call to that endpoint. This enables us to remove the unknown component of remote calls from UITests. Furthermore, the endpoint response may be modified at runtime, and therefore this class behaves as a real server running in our localhost.
 
-In our implementation we added some helper functions and structs to easily register responses and log a detailed warning message in the debugger when a response is missing from the mock server. Note that you may not need to register every response to the mock server if your tests aren't using it, and thus a missing response does not stop the test execution unless the user journey is blocked by the missing data. The complete implementation may be found in the files `MockServer.swift` and `HttpStubInfo.swift` within the `ABA MusicUITests/MockServer` folder.
+In our implementation we added some helper functions and structs to easily register responses and log a detailed warning message in the debugger when a response is missing from the mock server. Note that you may not need to register every response to the mock server if your tests aren't using it, and thus a missing response does not stop the test execution unless the user journey is blocked by the missing data. The complete implementation may be found in the files `MockServer.swift` and `HttpStubInfo.swift` within the `SingAlongUITests/MockServer` folder.
 
 The only catch to use this `MockServer` class (and, in general, the `HttpServer` from Swifter) is that we must set our app to perform calls only to `http://localhost` (to any port we specify). Therefore, there are several points to take into account:
 * We must open our app to use a non-secure connection in our localhost (since it's `http` and not `https`). The `Info.plist` has an App Transport Security exception for `localhost` only.
@@ -265,7 +265,7 @@ You may take a look at the code coverage reports for `master` in Coveralls by fo
 
 ### Project file
 
-The project is described by `ABA Music.xcodeproj/project.xcproj`, a readable JSON5 file introduced in Xcode 27, instead of the classic `project.pbxproj`. In addition, the folders of the three targets (`ABA Music`, `ABA MusicTests` and `ABA MusicUITests`) are *synchronized folders*: every file inside them belongs to its target, so adding, moving or renaming files needs no change in the project file. Together, these make the project file short and easy to review, and put an end to merge conflicts in it.
+The project is described by `SingAlong.xcodeproj/project.xcproj`, a readable JSON5 file introduced in Xcode 27, instead of the classic `project.pbxproj`. In addition, the folders of the three targets (`SingAlong`, `SingAlongTests` and `SingAlongUITests`) are *synchronized folders*: every file inside them belongs to its target, so adding, moving or renaming files needs no change in the project file. Together, these make the project file short and easy to review, and put an end to merge conflicts in it.
 
 ## Branching strategy
 
@@ -304,5 +304,6 @@ Seven years after the original solution, we updated the app and its tooling to c
 | [#30](https://github.com/peredaniel/iOS-tech-challenge/pull/30) | `refactor/swift-concurrency` | Adopts the Swift 6 language mode, with complete concurrency checking. |
 | [#31](https://github.com/peredaniel/iOS-tech-challenge/pull/31) | `testing/snapshot-tests` | Records the snapshots on an iPhone 18 Pro canvas, adding dark mode and landscape. |
 | [#32](https://github.com/peredaniel/iOS-tech-challenge/pull/32) | `documentation/readme` | Updates this README. |
+| [#33](https://github.com/peredaniel/iOS-tech-challenge/pull/33) | `refactor/project-rename` | Renames the app to *Sing Along!*, and the project, targets and schemes to `SingAlong`. |
 
 The modernization was carried out with the help of [Claude Code](https://claude.com/claude-code), an AI coding agent, which is why the repository includes a `CLAUDE.md` file: it describes the project, the commands to build and test it, and the pitfalls we found along the way.

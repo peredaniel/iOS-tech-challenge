@@ -11,7 +11,7 @@ end
 
 def run_tests(scheme, options)
 	scan(
-		project: "ABA Music.xcodeproj",
+		project: "SingAlong.xcodeproj",
 		scheme: scheme,
 		device: simulator(options),
 		clean: true,
@@ -30,19 +30,19 @@ platform :ios do
 	desc "Runs the app's unit and snapshot tests."
 	desc "Usage example: fastlane unit_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)"
 	lane :unit_test do |options|
-		run_tests("ABA MusicTests", options)
+		run_tests("SingAlongTests", options)
 	end
 
 	desc "Runs the app's UI tests."
 	desc "Usage example: fastlane ui_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)"
 	lane :ui_test do |options|
-		run_tests("ABA MusicUITests", options)
+		run_tests("SingAlongUITests", options)
 	end
 
 	desc "Runs the app's full test suite."
 	desc "Usage example: fastlane full_test device:'iPhone 18 Pro' ios_version:'27.3' (both optional)"
 	lane :full_test do |options|
-		run_tests("ABA Music", options)
+		run_tests("SingAlong", options)
 	end
 
 	##################
@@ -51,10 +51,10 @@ platform :ios do
 
 	desc "Converts the coverage of the latest test run into an LCOV file for the app's sources."
 	desc "Run it after full_test (or unit_test, ui_test). Writes fastlane/test_output/lcov.info."
-	desc "Usage example: fastlane coverage_report result_bundle:'fastlane/test_output/ABA Music.xcresult' (optional)"
+	desc "Usage example: fastlane coverage_report result_bundle:'fastlane/test_output/SingAlong.xcresult' (optional)"
 	lane :coverage_report do |options|
 		repo_root = File.expand_path("..", __dir__)
-		result_bundle = File.expand_path(options[:result_bundle] || "fastlane/test_output/ABA Music.xcresult", repo_root)
+		result_bundle = File.expand_path(options[:result_bundle] || "fastlane/test_output/SingAlong.xcresult", repo_root)
 		UI.user_error!("No result bundle at #{result_bundle}. Run the tests first.") unless File.exist?(result_bundle)
 
 		require "json"
@@ -62,7 +62,7 @@ platform :ios do
 		coverage = JSON.parse(sh("xcrun xccov view --archive --json #{result_bundle.shellescape}", log: false))
 
 		# Only the app's own sources count, as in the original Slather setup (no tests, no packages).
-		source_directory = File.join(repo_root, "ABA Music") + "/"
+		source_directory = File.join(repo_root, "SingAlong") + "/"
 		records = coverage.keys.select { |path| path.start_with?(source_directory) }.sort.map do |path|
 			lines = coverage[path].select { |line| line["isExecutable"] }
 			hit = lines.count { |line| line["executionCount"].to_i > 0 }
@@ -90,8 +90,8 @@ platform :ios do
 	desc "Usage example: fastlane compile_app device:'iPhone 18 Pro' ios_version:'27.3' (both optional)"
 	lane :compile_app do |options|
 		scan(
-			project: "ABA Music.xcodeproj",
-			scheme: "ABA Music",
+			project: "SingAlong.xcodeproj",
+			scheme: "SingAlong",
 			device: simulator(options),
 			clean: true,
 			build_for_testing: true,

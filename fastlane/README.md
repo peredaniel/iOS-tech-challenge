@@ -55,7 +55,7 @@ Converts the coverage of the latest test run into an LCOV file for the app's sou
 
 Run it after full_test (or unit_test, ui_test). Writes fastlane/test_output/lcov.info.
 
-Usage example: fastlane coverage_report result_bundle:'fastlane/test_output/ABA Music.xcresult' (optional)
+Usage example: fastlane coverage_report result_bundle:'fastlane/test_output/SingAlong.xcresult' (optional)
 
 ### ios compile_app
 
