@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, master]
+  push:
+    branches: [develop, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Snapshot reference images are recorded on this iOS version, and rendering
+  # differs between minor versions, so CI must test on the same one.
+  XCODE_VERSION: "27.3"
+  IOS_VERSION: "27.3"
+  DEVICE: iPhone 18 Pro
+  DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check code style
+        # SwiftFormat ships with the runner image; .swiftformat requires 0.64 or later.
+        run: |
+          swiftformat --version
+          swiftformat --lint --reporter github-actions-log --relative-paths .
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app"
+
+      - name: Install the iOS simulator
+        # The runner image may not ship the simulator runtime for the selected Xcode.
+        run: |
+          if ! xcrun simctl list runtimes | grep -q "^iOS ${IOS_VERSION} "; then
+            xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION"
+          fi
+          if ! xcrun simctl list devices "iOS ${IOS_VERSION}" | grep -q "    ${DEVICE} ("; then
+            xcrun simctl create "$DEVICE" "$DEVICE_TYPE" "com.apple.CoreSimulator.SimRuntime.iOS-${IOS_VERSION//./-}"
+          fi
+          xcrun simctl list devices "iOS ${IOS_VERSION}"
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Cache Swift packages
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm
+          key: spm-${{ hashFiles('SingAlong.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Build
+        run: bundle exec fastlane compile_app device:"$DEVICE" ios_version:"$IOS_VERSION"
+
+      - name: Run all tests
+        run: bundle exec fastlane full_test device:"$DEVICE" ios_version:"$IOS_VERSION"
+
+      - name: Convert coverage to LCOV
+        run: bundle exec fastlane coverage_report
+
+      - name: Upload coverage to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          file: fastlane/test_output/lcov.info
+          format: lcov
+          # A Coveralls outage shouldn't block merging.
+          fail-on-error: false
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: fastlane/test_output
+          retention-days: 7
